@@ -1,0 +1,1 @@
+{"version":3,"file":"SubmittingScreen.d.ts","sourceRoot":"","sources":["../../src/web/SubmittingScreen.tsx"],"names":[],"mappings":"AAEA,OAAO,KAAK,MAAM,OAAO,CAAC;AAE1B,MAAM,WAAW,qBAAqB;IACpC,KAAK,EAAE,MAAM,CAAC;IACd,WAAW,EAAE,MAAM,CAAC;CACrB;AAED,MAAM,CAAC,OAAO,UAAU,gBAAgB,CAAC,EAAE,KAAK,EAAE,WAAW,EAAE,EAAE,qBAAqB,qBA4BrF"}

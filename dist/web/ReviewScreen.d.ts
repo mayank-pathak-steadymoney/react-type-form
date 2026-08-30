@@ -1,0 +1,15 @@
+import React from "react";
+import type { ModuleConfig, FieldConfig, Locale } from "../core/types";
+export interface ReviewScreenProps {
+    moduleConfig: ModuleConfig;
+    activeSteps: string[];
+    answers: Record<string, any>;
+    resolveLabel: (key: string, value: any) => string;
+    onEditField: (stepKey: string) => void;
+    onSubmit: () => void;
+    onClose: () => void;
+    lang: Locale;
+}
+export declare function formatReviewValue(value: any, field: FieldConfig | undefined, answers: Record<string, any>, resolveLabel: (key: string, value: any) => string, key: string): string;
+export default function ReviewScreen({ moduleConfig, activeSteps, answers, resolveLabel, onEditField, onSubmit, onClose, lang, }: ReviewScreenProps): React.JSX.Element;
+//# sourceMappingURL=ReviewScreen.d.ts.map

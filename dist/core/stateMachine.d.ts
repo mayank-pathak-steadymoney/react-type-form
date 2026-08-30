@@ -1,0 +1,66 @@
+import type { SchemaConfig, ModuleConfig, FieldConfig, OptionConfig, SerializableFormState, CalculationFunction, Locale } from "./types";
+export interface FormStateMachineOptions {
+    initialState?: SerializableFormState;
+    schema: SchemaConfig;
+    calculationsRegistry?: Record<string, CalculationFunction>;
+    validatorsRegistry?: Record<string, (value: any) => boolean>;
+    lang?: Locale;
+    skipReview?: boolean;
+    skipTerms?: boolean;
+    onStateChange?: (state: SerializableFormState) => void;
+    onComplete?: (answers: Record<string, any>) => void;
+    translations?: Record<string, any>;
+}
+export type FormStatus = "editing" | "reviewing" | "submitting" | "submitted";
+export declare class FormStateMachine {
+    schema: SchemaConfig;
+    calculationsRegistry: Record<string, CalculationFunction>;
+    validatorsRegistry: Record<string, (value: any) => boolean>;
+    lang: Locale;
+    skipReview: boolean;
+    skipTerms: boolean;
+    translations?: Record<string, any>;
+    activeModule: string | null;
+    userAnswers: Record<string, any>;
+    skippedUploads: string[];
+    currentStepIndex: number;
+    errorMsg: string | null;
+    formStatus: FormStatus;
+    isEditingFromReview: boolean;
+    referenceId: string;
+    showTermsModal: boolean;
+    private onStateChange?;
+    private onComplete?;
+    constructor(options: FormStateMachineOptions);
+    get moduleConfig(): ModuleConfig | null;
+    get calculatedValues(): Record<string, any>;
+    get resolvedDescriptions(): Record<string, string>;
+    get answers(): Record<string, any>;
+    get baseSteps(): string[];
+    get nonDeferredSteps(): string[];
+    get deferredSteps(): string[];
+    get activeSteps(): string[];
+    get currentStepKey(): string | null;
+    get currentBaseKey(): string | null;
+    get currentIteration(): number;
+    get currentField(): FieldConfig | null;
+    get currentOptions(): OptionConfig[];
+    get currentLabel(): string;
+    get currentDescription(): string | undefined;
+    get progressPercent(): number;
+    openModule(moduleKey: string): void;
+    closeModule(): void;
+    setAnswer(value: any): void;
+    uploadLater(): void;
+    back(): void;
+    editField(stepKey: string): void;
+    cancelEdit(): void;
+    validateCurrentStep(): boolean;
+    handleNext(): boolean;
+    saveAndReturn(): boolean;
+    submit(): void;
+    resolveLabel(key: string, value: any): string;
+    private cleanStaleAnswers;
+    private notifyStateChange;
+}
+//# sourceMappingURL=stateMachine.d.ts.map
