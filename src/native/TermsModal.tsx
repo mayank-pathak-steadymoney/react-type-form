@@ -24,11 +24,11 @@ export default function TermsModal({
 }: NativeTermsModalProps) {
   const { theme, translations } = useTypeformNative();
 
-  const termsTitle = translations?.typeform?.termsAndConditions || "Terms & Conditions";
-  const yourAgreementLabel = translations?.typeform?.yourAgreement || "Your Agreement";
-  const loadingTermsLabel = translations?.typeform?.loadingTerms || "Loading terms...";
-  const agreeLabel = translations?.typeform?.agree || "I Agree & Continue";
-  const cancelLabel = translations?.typeform?.cancel || "Cancel";
+  const termsTitle = translations?.termsAndConditions || "Terms & Conditions";
+  const yourAgreementLabel = translations?.yourAgreement || "Your Agreement";
+  const loadingTermsLabel = translations?.loadingTerms || "Loading terms...";
+  const agreeLabel = translations?.agree || "I Agree & Continue";
+  const cancelLabel = translations?.cancel || "Cancel";
 
   return (
     <Modal

@@ -38,16 +38,16 @@ export default function FormFooter({
 }: FormFooterProps) {
   const { t } = useTypeformWeb();
 
-  const cancelLabel = t?.typeform?.cancel || "Cancel";
-  const backLabel = t?.typeform?.back || "Back";
-  const editingDetailLabel = t?.typeform?.editingDetail || "Editing Detail";
-  const questionOfTemplate = t?.typeform?.questionOf || "Question {current} of {total}";
-  const completeLabel = t?.typeform?.complete || "complete";
-  const uploadLaterLabel = t?.typeform?.uploadLater || "Upload Later";
-  const orPressLabel = t?.typeform?.orPress || "or press";
-  const saveAndReturnLabel = t?.typeform?.saveAndReturn || "Save & Return";
-  const reviewDetailsLabel = t?.typeform?.reviewDetails || "Review Details";
-  const nextLabel = t?.typeform?.next || "Next";
+  const cancelLabel = t?.cancel || "Cancel";
+  const backLabel = t?.back || "Back";
+  const editingDetailLabel = t?.editingDetail || "Editing Detail";
+  const questionOfTemplate = t?.questionOf || "Question {current} of {total}";
+  const completeLabel = t?.complete || "complete";
+  const uploadLaterLabel = t?.uploadLater || "Upload Later";
+  const orPressLabel = t?.orPress || "or press";
+  const saveAndReturnLabel = t?.saveAndReturn || "Save & Return";
+  const reviewDetailsLabel = t?.reviewDetails || "Review Details";
+  const nextLabel = t?.next || "Next";
 
   return (
     <footer

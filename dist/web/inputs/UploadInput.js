@@ -51,10 +51,10 @@ function UploadInput({ field, value, onChange, }) {
     const uploadedFiles = Array.isArray(value) ? value : [];
     const maxFiles = field.validation?.maxFiles;
     const isAtLimit = maxFiles !== undefined && uploadedFiles.length >= maxFiles;
-    const addMoreFilesLabel = t?.typeform?.addMoreFiles || "Add more files";
-    const dragAndDropLabel = t?.typeform?.dragAndDropFiles || "Drag and drop files here, or browse";
-    const anyNumberOfFilesLabel = t?.typeform?.anyNumberOfFiles || "Any file type supported";
-    const maxFilesReachedLabel = t?.typeform?.maxFilesReached || "Maximum {max} files reached";
+    const addMoreFilesLabel = t?.addMoreFiles || "Add more files";
+    const dragAndDropLabel = t?.dragAndDropFiles || "Drag and drop files here, or browse";
+    const anyNumberOfFilesLabel = t?.anyNumberOfFiles || "Any file type supported";
+    const maxFilesReachedLabel = t?.maxFilesReached || "Maximum {max} files reached";
     return ((0, jsx_runtime_1.jsxs)("div", { className: "w-full max-w-md mx-auto space-y-3", children: [uploadedFiles.length > 0 && ((0, jsx_runtime_1.jsx)("div", { className: "space-y-2", children: uploadedFiles.map((file, index) => {
                     const isImage = file.type?.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif)$/i.test(file.name);
                     const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
@@ -89,10 +89,10 @@ function UploadInput({ field, value, onChange, }) {
                                     ? addMoreFilesLabel
                                     : dragAndDropLabel }), (0, jsx_runtime_1.jsx)("p", { className: "font-sans text-xs text-theme-primary/40 mt-1", children: [
                                     field.validation?.maxFileSize
-                                        ? (t?.typeform?.maxFileSize || "Max {size}MB").replace("{size}", String(field.validation.maxFileSize))
+                                        ? (t?.maxFileSize || "Max {size}MB").replace("{size}", String(field.validation.maxFileSize))
                                         : null,
                                     maxFiles !== undefined
-                                        ? (t?.typeform?.filesCount || "{current} of {max} files")
+                                        ? (t?.filesCount || "{current} of {max} files")
                                             .replace("{current}", String(uploadedFiles.length))
                                             .replace("{max}", String(maxFiles))
                                         : null,

@@ -68,9 +68,9 @@ export default function ReceiptScreen({
 }: ReceiptScreenProps) {
   const { t } = useTypeformWeb();
 
-  const refIdLabel = t?.typeform?.refId || "Reference ID";
-  const receiptSummaryTitle = t?.typeform?.receiptSummaryTitle || "Application Summary";
-  const doneAndCloseLabel = t?.typeform?.doneAndClose || "Done & Close";
+  const refIdLabel = t?.refId || "Reference ID";
+  const receiptSummaryTitle = t?.receiptSummaryTitle || "Application Summary";
+  const doneAndCloseLabel = t?.doneAndClose || "Done & Close";
 
   return (
     <div className="animate-slide-up-fade flex flex-col items-center text-center max-w-lg mx-auto space-y-8">

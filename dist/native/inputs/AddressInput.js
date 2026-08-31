@@ -152,22 +152,22 @@ function AddressInput({ value, onChange, }) {
             setIsReadOnlyFields(false);
         }
     }, [pin]);
-    const flatLabel = translations?.typeform?.flatHouseNumber || "Flat / House No / Building";
-    const flatPlaceholder = translations?.typeform?.flatHousePlaceholder || "e.g. Flat 402, Sunshine Apts";
-    const streetLabel = translations?.typeform?.streetRoadDetails || "Street / Road / Area";
-    const streetPlaceholder = translations?.typeform?.streetRoadPlaceholder || "e.g. 12th Main Road, Sector 4";
-    const pinLabel = translations?.typeform?.pinCode || "PIN Code";
-    const pinPlaceholder = translations?.typeform?.pinCodePlaceholder || "6-digit PIN code";
-    const localityLabel = translations?.typeform?.localityArea || "Locality / Area";
-    const localityPlaceholder = translations?.typeform?.localityAreaPlaceholder || "e.g. Indiranagar";
-    const selectLocalityLabel = translations?.typeform?.selectLocalitySuggestion || "Select locality suggestion";
-    const landmarkLabel = translations?.typeform?.landmark || "Landmark (Optional)";
-    const landmarkPlaceholder = translations?.typeform?.landmarkPlaceholder || "e.g. Near Metro Station";
-    const cityLabel = translations?.typeform?.cityDistrict || "City / District";
-    const cityPlaceholder = translations?.typeform?.cityDistrictPlaceholder || "City";
-    const stateLabel = translations?.typeform?.state || "State";
-    const statePlaceholder = translations?.typeform?.statePlaceholder || "State";
-    return ((0, jsx_runtime_1.jsxs)(react_native_1.ScrollView, { style: styles.container, contentContainerStyle: styles.content, children: [isLoading ? ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.loaderRow, children: [(0, jsx_runtime_1.jsx)(react_native_1.ActivityIndicator, { size: "small", color: theme.primary }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.loaderText, { color: theme.primaryLight }], children: translations?.typeform?.fetchingPostalInfo || "Fetching postal information..." })] })) : null, (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.fieldGroup, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.fieldLabel, { color: theme.textSecondary }], children: flatLabel }), (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.cardBackground }], placeholder: flatPlaceholder, placeholderTextColor: theme.textMuted, value: flat, onChangeText: (text) => {
+    const flatLabel = translations?.flatHouseNumber || "Flat / House No / Building";
+    const flatPlaceholder = translations?.flatHousePlaceholder || "e.g. Flat 402, Sunshine Apts";
+    const streetLabel = translations?.streetRoadDetails || "Street / Road / Area";
+    const streetPlaceholder = translations?.streetRoadPlaceholder || "e.g. 12th Main Road, Sector 4";
+    const pinLabel = translations?.pinCode || "PIN Code";
+    const pinPlaceholder = translations?.pinCodePlaceholder || "6-digit PIN code";
+    const localityLabel = translations?.localityArea || "Locality / Area";
+    const localityPlaceholder = translations?.localityAreaPlaceholder || "e.g. Indiranagar";
+    const selectLocalityLabel = translations?.selectLocalitySuggestion || "Select locality suggestion";
+    const landmarkLabel = translations?.landmark || "Landmark (Optional)";
+    const landmarkPlaceholder = translations?.landmarkPlaceholder || "e.g. Near Metro Station";
+    const cityLabel = translations?.cityDistrict || "City / District";
+    const cityPlaceholder = translations?.cityDistrictPlaceholder || "City";
+    const stateLabel = translations?.state || "State";
+    const statePlaceholder = translations?.statePlaceholder || "State";
+    return ((0, jsx_runtime_1.jsxs)(react_native_1.ScrollView, { style: styles.container, contentContainerStyle: styles.content, children: [isLoading ? ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.loaderRow, children: [(0, jsx_runtime_1.jsx)(react_native_1.ActivityIndicator, { size: "small", color: theme.primary }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.loaderText, { color: theme.primaryLight }], children: translations?.fetchingPostalInfo || "Fetching postal information..." })] })) : null, (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.fieldGroup, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.fieldLabel, { color: theme.textSecondary }], children: flatLabel }), (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.cardBackground }], placeholder: flatPlaceholder, placeholderTextColor: theme.textMuted, value: flat, onChangeText: (text) => {
                             setFlat(text);
                             handleFieldChange(text, street, locality, landmark, city, pin, state);
                         } })] }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.fieldGroup, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.fieldLabel, { color: theme.textSecondary }], children: streetLabel }), (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.cardBackground }], placeholder: streetPlaceholder, placeholderTextColor: theme.textMuted, value: street, onChangeText: (text) => {

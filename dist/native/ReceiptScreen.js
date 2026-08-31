@@ -38,9 +38,9 @@ function formatReceiptValue(value, display, answers, resolveLabel, key) {
 }
 function ReceiptScreen({ config, answers, resolveLabel, referenceId, onClose, lang, }) {
     const { theme, translations } = (0, context_1.useTypeformNative)();
-    const refIdLabel = translations?.typeform?.refId || "Reference ID";
-    const receiptSummaryTitle = translations?.typeform?.receiptSummaryTitle || "Application Summary";
-    const doneAndCloseLabel = translations?.typeform?.doneAndClose || "Done & Close";
+    const refIdLabel = translations?.refId || "Reference ID";
+    const receiptSummaryTitle = translations?.receiptSummaryTitle || "Application Summary";
+    const doneAndCloseLabel = translations?.doneAndClose || "Done & Close";
     return ((0, jsx_runtime_1.jsxs)(react_native_1.ScrollView, { style: styles.container, contentContainerStyle: styles.content, children: [(0, jsx_runtime_1.jsx)(react_native_1.View, { style: [styles.successIcon, { backgroundColor: `${theme.success}20`, borderColor: theme.success }], children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.checkMark, { color: theme.success }], children: "\u2713" }) }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.title, { color: theme.text }], children: (0, utils_1.getLocalizedText)(config.title, lang) }), (0, utils_1.getLocalizedText)(config.subtitle, lang) ? ((0, jsx_runtime_1.jsxs)(react_native_1.Text, { style: [styles.subtitle, { color: theme.textSecondary }], children: [(0, utils_1.getLocalizedText)(config.subtitle, lang), referenceId ? ((0, jsx_runtime_1.jsxs)(react_native_1.Text, { style: { fontWeight: "700", color: theme.primaryLight }, children: ["\n", refIdLabel, ": ", referenceId] })) : null] })) : null, (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.card, { backgroundColor: theme.cardBackground, borderColor: theme.border }], children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.cardHeader, { color: theme.primaryLight, borderBottomColor: theme.border }], children: receiptSummaryTitle }), config.receiptFields.map((rf) => {
                         const val = answers[rf.key];
                         if (val === null || val === undefined || val === "")

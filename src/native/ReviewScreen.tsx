@@ -173,11 +173,11 @@ export default function ReviewScreen({
     return resultGroups;
   }, [activeSteps, moduleConfig, answers, resolveLabel, lang]);
 
-  const reviewTitle = translations?.typeform?.reviewYourDetails || "Review Your Details";
-  const reviewSubtitle = translations?.typeform?.reviewSubtitle || "Please verify your information before submitting";
-  const editLabel = translations?.typeform?.edit || "Edit";
-  const cancelAndExitLabel = translations?.typeform?.cancelAndExit || "Cancel & Exit";
-  const confirmAndSubmitLabel = translations?.typeform?.confirmAndSubmit || "Confirm & Submit Details";
+  const reviewTitle = translations?.reviewYourDetails || "Review Your Details";
+  const reviewSubtitle = translations?.reviewSubtitle || "Please verify your information before submitting";
+  const editLabel = translations?.edit || "Edit";
+  const cancelAndExitLabel = translations?.cancelAndExit || "Cancel & Exit";
+  const confirmAndSubmitLabel = translations?.confirmAndSubmit || "Confirm & Submit Details";
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>

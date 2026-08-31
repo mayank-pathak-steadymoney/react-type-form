@@ -110,11 +110,11 @@ function ReviewScreen({ moduleConfig, activeSteps, answers, resolveLabel, onEdit
         });
         return resultGroups;
     }, [activeSteps, moduleConfig, answers, resolveLabel, lang]);
-    const reviewTitle = translations?.typeform?.reviewYourDetails || "Review Your Details";
-    const reviewSubtitle = translations?.typeform?.reviewSubtitle || "Please verify your information before submitting";
-    const editLabel = translations?.typeform?.edit || "Edit";
-    const cancelAndExitLabel = translations?.typeform?.cancelAndExit || "Cancel & Exit";
-    const confirmAndSubmitLabel = translations?.typeform?.confirmAndSubmit || "Confirm & Submit Details";
+    const reviewTitle = translations?.reviewYourDetails || "Review Your Details";
+    const reviewSubtitle = translations?.reviewSubtitle || "Please verify your information before submitting";
+    const editLabel = translations?.edit || "Edit";
+    const cancelAndExitLabel = translations?.cancelAndExit || "Cancel & Exit";
+    const confirmAndSubmitLabel = translations?.confirmAndSubmit || "Confirm & Submit Details";
     return ((0, jsx_runtime_1.jsxs)(react_native_1.ScrollView, { style: styles.container, contentContainerStyle: styles.content, children: [(0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.header, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.title, { color: theme.text }], children: reviewTitle }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.subtitle, { color: theme.textSecondary }], children: reviewSubtitle })] }), (0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.groupsContainer, children: groups.map((group, gIdx) => ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.groupWrapper, children: [group.type === "repeatable" && group.title ? ((0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.groupTitle, { color: theme.primaryLight }], children: group.title })) : null, (0, jsx_runtime_1.jsx)(react_native_1.View, { style: [styles.groupCard, { backgroundColor: theme.cardBackground, borderColor: theme.border }], children: group.items.map((item, idx) => ((0, jsx_runtime_1.jsxs)(react_native_1.TouchableOpacity, { style: [
                                     styles.itemRow,
                                     {

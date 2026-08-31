@@ -105,7 +105,7 @@ export default function CardInput({
     cardDigits.slice(12, 16),
   ];
 
-  const enterCardNumberLabel = t?.typeform?.enterCardNumber || "Enter Card Number";
+  const enterCardNumberLabel = t?.enterCardNumber || "Enter Card Number";
 
   return (
     <div className="relative w-full max-w-lg mx-auto space-y-5">

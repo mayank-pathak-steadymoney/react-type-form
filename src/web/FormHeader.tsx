@@ -13,7 +13,7 @@ export interface FormHeaderProps {
 export default function FormHeader({ progressPercent, onClose, logo, title }: FormHeaderProps) {
   const { t } = useTypeformWeb();
 
-  const escText = t?.typeform?.pressEscToExit || "Press Esc to exit";
+  const escText = t?.pressEscToExit || "Press Esc to exit";
   const escParts = escText.includes("Esc") ? escText.split("Esc") : [escText, ""];
 
   return (

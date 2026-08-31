@@ -94,7 +94,7 @@ export default function SearchableSelect({
     }
   }, [highlightedIndex, isOpen]);
 
-  const typeToSearchLabel = t?.typeform?.typeToSearch || "Type to search...";
+  const typeToSearchLabel = t?.typeToSearch || "Type to search...";
 
   return (
     <div className="relative w-full max-w-lg mx-auto text-left">

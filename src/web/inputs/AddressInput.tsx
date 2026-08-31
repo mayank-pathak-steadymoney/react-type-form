@@ -166,23 +166,23 @@ export default function AddressInput({
     }
   }, [pin]);
 
-  const fetchingPostalLabel = t?.typeform?.fetchingPostalInfo || "Fetching postal information...";
-  const flatLabel = t?.typeform?.flatHouseNumber || "Flat / House No / Building";
-  const flatPlaceholder = t?.typeform?.flatHousePlaceholder || "e.g. Flat 402, Sunshine Apts";
-  const streetLabel = t?.typeform?.streetRoadDetails || "Street / Road / Area";
-  const streetPlaceholder = t?.typeform?.streetRoadPlaceholder || "e.g. 12th Main Road, Sector 4";
-  const pinLabel = t?.typeform?.pinCode || "PIN Code";
-  const pinPlaceholder = t?.typeform?.pinCodePlaceholder || "6-digit PIN code";
-  const localityLabel = t?.typeform?.localityArea || "Locality / Area";
-  const localityPlaceholder = t?.typeform?.localityAreaPlaceholder || "e.g. Indiranagar";
-  const selectLocalityLabel = t?.typeform?.selectLocalitySuggestion || "Select locality suggestion";
-  const landmarkLabel = t?.typeform?.landmark || "Landmark (Optional)";
-  const landmarkPlaceholder = t?.typeform?.landmarkPlaceholder || "e.g. Near Metro Station";
-  const cityLabel = t?.typeform?.cityDistrict || "City / District";
-  const cityPlaceholder = t?.typeform?.cityDistrictPlaceholder || "City";
-  const stateLabel = t?.typeform?.state || "State";
-  const statePlaceholder = t?.typeform?.statePlaceholder || "State";
-  const countryLabel = t?.typeform?.country || "Country";
+  const fetchingPostalLabel = t?.fetchingPostalInfo || "Fetching postal information...";
+  const flatLabel = t?.flatHouseNumber || "Flat / House No / Building";
+  const flatPlaceholder = t?.flatHousePlaceholder || "e.g. Flat 402, Sunshine Apts";
+  const streetLabel = t?.streetRoadDetails || "Street / Road / Area";
+  const streetPlaceholder = t?.streetRoadPlaceholder || "e.g. 12th Main Road, Sector 4";
+  const pinLabel = t?.pinCode || "PIN Code";
+  const pinPlaceholder = t?.pinCodePlaceholder || "6-digit PIN code";
+  const localityLabel = t?.localityArea || "Locality / Area";
+  const localityPlaceholder = t?.localityAreaPlaceholder || "e.g. Indiranagar";
+  const selectLocalityLabel = t?.selectLocalitySuggestion || "Select locality suggestion";
+  const landmarkLabel = t?.landmark || "Landmark (Optional)";
+  const landmarkPlaceholder = t?.landmarkPlaceholder || "e.g. Near Metro Station";
+  const cityLabel = t?.cityDistrict || "City / District";
+  const cityPlaceholder = t?.cityDistrictPlaceholder || "City";
+  const stateLabel = t?.state || "State";
+  const statePlaceholder = t?.statePlaceholder || "State";
+  const countryLabel = t?.country || "Country";
 
   return (
     <div className="relative w-full max-w-lg mx-auto bg-theme-primary/[0.02] p-6 rounded-3xl border border-theme-primary/5 space-y-4 text-left font-sans animate-slide-up-fade">

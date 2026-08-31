@@ -71,9 +71,9 @@ export default function ReceiptScreen({
 }: NativeReceiptScreenProps) {
   const { theme, translations } = useTypeformNative();
 
-  const refIdLabel = translations?.typeform?.refId || "Reference ID";
-  const receiptSummaryTitle = translations?.typeform?.receiptSummaryTitle || "Application Summary";
-  const doneAndCloseLabel = translations?.typeform?.doneAndClose || "Done & Close";
+  const refIdLabel = translations?.refId || "Reference ID";
+  const receiptSummaryTitle = translations?.receiptSummaryTitle || "Application Summary";
+  const doneAndCloseLabel = translations?.doneAndClose || "Done & Close";
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>

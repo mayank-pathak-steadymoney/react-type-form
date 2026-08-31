@@ -12,11 +12,11 @@ export interface TermsModalProps {
 export default function TermsModal({ termsText, onAgree, onCancel }: TermsModalProps) {
   const { t } = useTypeformWeb();
 
-  const termsTitle = t?.typeform?.termsAndConditions || "Terms & Conditions";
-  const yourAgreementLabel = t?.typeform?.yourAgreement || "Your Agreement";
-  const loadingTermsLabel = t?.typeform?.loadingTerms || "Loading terms...";
-  const agreeLabel = t?.typeform?.agree || "I Agree & Continue";
-  const cancelLabel = t?.typeform?.cancel || "Cancel";
+  const termsTitle = t?.termsAndConditions || "Terms & Conditions";
+  const yourAgreementLabel = t?.yourAgreement || "Your Agreement";
+  const loadingTermsLabel = t?.loadingTerms || "Loading terms...";
+  const agreeLabel = t?.agree || "I Agree & Continue";
+  const cancelLabel = t?.cancel || "Cancel";
 
   return (
     <div className="fixed inset-0 z-55 bg-landing flex flex-col justify-between p-6 md:p-12 animate-fade-in select-none">

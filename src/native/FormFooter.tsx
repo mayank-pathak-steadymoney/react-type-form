@@ -26,14 +26,14 @@ export default function FormFooter({
 }: NativeFormFooterProps) {
   const { theme, translations } = useTypeformNative();
 
-  const cancelLabel = translations?.typeform?.cancel || "Cancel";
-  const backLabel = translations?.typeform?.back || "Back";
-  const editingDetailLabel = translations?.typeform?.editingDetail || "Editing Detail";
-  const questionOfTemplate = translations?.typeform?.questionOf || "Question {current} of {total}";
-  const completeLabel = translations?.typeform?.complete || "complete";
-  const saveAndReturnLabel = translations?.typeform?.saveAndReturn || "Save & Return";
-  const reviewDetailsLabel = translations?.typeform?.reviewDetails || "Review Details";
-  const nextLabel = translations?.typeform?.next || "Next";
+  const cancelLabel = translations?.cancel || "Cancel";
+  const backLabel = translations?.back || "Back";
+  const editingDetailLabel = translations?.editingDetail || "Editing Detail";
+  const questionOfTemplate = translations?.questionOf || "Question {current} of {total}";
+  const completeLabel = translations?.complete || "complete";
+  const saveAndReturnLabel = translations?.saveAndReturn || "Save & Return";
+  const reviewDetailsLabel = translations?.reviewDetails || "Review Details";
+  const nextLabel = translations?.next || "Next";
 
   return (
     <View style={[styles.footer, { borderTopColor: theme.border, backgroundColor: theme.background }]}>

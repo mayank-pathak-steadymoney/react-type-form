@@ -36,7 +36,7 @@ function luhn(raw) {
  */
 function validateField(config, value, validatorsRegistry = {}, fieldType, lang = "en", t) {
     const getMsg = (key, defaultMsg, params) => {
-        let msg = t?.typeform?.validation?.[key] || defaultMsg;
+        let msg = t?.validation?.[key] || defaultMsg;
         if (params) {
             for (const [pKey, pVal] of Object.entries(params)) {
                 msg = msg.replace(new RegExp(`\\{${pKey}\\}`, "g"), String(pVal));

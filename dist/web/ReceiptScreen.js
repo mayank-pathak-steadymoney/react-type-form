@@ -40,9 +40,9 @@ function formatReceiptValue(value, display, answers, resolveLabel, key) {
 }
 function ReceiptScreen({ config, answers, resolveLabel, referenceId, onClose, lang, }) {
     const { t } = (0, context_1.useTypeformWeb)();
-    const refIdLabel = t?.typeform?.refId || "Reference ID";
-    const receiptSummaryTitle = t?.typeform?.receiptSummaryTitle || "Application Summary";
-    const doneAndCloseLabel = t?.typeform?.doneAndClose || "Done & Close";
+    const refIdLabel = t?.refId || "Reference ID";
+    const receiptSummaryTitle = t?.receiptSummaryTitle || "Application Summary";
+    const doneAndCloseLabel = t?.doneAndClose || "Done & Close";
     return ((0, jsx_runtime_1.jsxs)("div", { className: "animate-slide-up-fade flex flex-col items-center text-center max-w-lg mx-auto space-y-8", children: [(0, jsx_runtime_1.jsx)("div", { className: "h-16 w-16 rounded-full bg-primary/20 border border-primary/50 flex items-center justify-center text-primary shadow-[0_0_24px_rgba(var(--primary-rgb),0.3)]", children: (0, jsx_runtime_1.jsx)("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "3", className: "h-8 w-8", children: (0, jsx_runtime_1.jsx)("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M4.5 12.75l6 6 9-13.5" }) }) }), (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("h3", { className: "font-serif text-2xl sm:text-3xl font-medium text-theme-primary", children: (0, utils_1.getLocalizedText)(config.title, lang) }), (0, utils_1.getLocalizedText)(config.subtitle, lang) && ((0, jsx_runtime_1.jsxs)("p", { className: "font-sans text-xs text-theme-primary/50 mt-1", children: [(0, utils_1.getLocalizedText)(config.subtitle, lang), referenceId && ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [" ", refIdLabel, ":", " ", (0, jsx_runtime_1.jsx)("span", { className: "font-mono text-primary-light font-semibold", children: referenceId })] }))] }))] }), (0, jsx_runtime_1.jsxs)("div", { className: "w-full bg-background border border-primary/25 rounded-2xl p-6 text-left space-y-4 font-sans text-sm shadow-[0_12px_40px_rgba(var(--text-primary-rgb),0.05)]", children: [(0, jsx_runtime_1.jsx)("h4", { className: "font-serif text-primary-light font-bold text-center border-b border-primary-light/10 pb-3 tracking-widest text-xs uppercase", children: receiptSummaryTitle }), config.receiptFields.map((rf) => {
                         const val = answers[rf.key];
                         if (val === null || val === undefined || val === "")

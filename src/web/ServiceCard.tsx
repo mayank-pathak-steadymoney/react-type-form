@@ -52,7 +52,7 @@ export default function ServiceCard({
     }
   };
 
-  const loginToProceedLabel = t?.typeform?.loginToProceed || "Login to proceed";
+  const loginToProceedLabel = t?.loginToProceed || "Login to proceed";
 
   return (
     <button

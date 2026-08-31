@@ -48,7 +48,7 @@ export function validateField(
   t?: any
 ): string | null {
   const getMsg = (key: string, defaultMsg: string, params?: Record<string, string>): string => {
-    let msg = t?.typeform?.validation?.[key] || defaultMsg;
+    let msg = t?.validation?.[key] || defaultMsg;
     if (params) {
       for (const [pKey, pVal] of Object.entries(params)) {
         msg = msg.replace(new RegExp(`\\{${pKey}\\}`, "g"), String(pVal));

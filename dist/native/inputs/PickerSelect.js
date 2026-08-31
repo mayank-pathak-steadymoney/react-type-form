@@ -20,9 +20,9 @@ function PickerSelect({ options, value, onChange, placeholder, lang, }) {
             return options;
         return options.filter((opt) => (0, utils_1.getLocalizedText)(opt.label, lang).toLowerCase().includes(search.toLowerCase()));
     }, [options, search, lang]);
-    const selectOptionLabel = translations?.typeform?.selectOption || "Select an option";
-    const typeToSearchLabel = translations?.typeform?.typeToSearch || "Type to search...";
-    const closeLabel = translations?.typeform?.close || "Close";
+    const selectOptionLabel = translations?.selectOption || "Select an option";
+    const typeToSearchLabel = translations?.typeToSearch || "Type to search...";
+    const closeLabel = translations?.close || "Close";
     return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.container, children: [(0, jsx_runtime_1.jsxs)(react_native_1.TouchableOpacity, { style: [
                     styles.selectorButton,
                     {

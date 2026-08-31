@@ -150,21 +150,21 @@ export default function AddressInput({
     }
   }, [pin]);
 
-  const flatLabel = translations?.typeform?.flatHouseNumber || "Flat / House No / Building";
-  const flatPlaceholder = translations?.typeform?.flatHousePlaceholder || "e.g. Flat 402, Sunshine Apts";
-  const streetLabel = translations?.typeform?.streetRoadDetails || "Street / Road / Area";
-  const streetPlaceholder = translations?.typeform?.streetRoadPlaceholder || "e.g. 12th Main Road, Sector 4";
-  const pinLabel = translations?.typeform?.pinCode || "PIN Code";
-  const pinPlaceholder = translations?.typeform?.pinCodePlaceholder || "6-digit PIN code";
-  const localityLabel = translations?.typeform?.localityArea || "Locality / Area";
-  const localityPlaceholder = translations?.typeform?.localityAreaPlaceholder || "e.g. Indiranagar";
-  const selectLocalityLabel = translations?.typeform?.selectLocalitySuggestion || "Select locality suggestion";
-  const landmarkLabel = translations?.typeform?.landmark || "Landmark (Optional)";
-  const landmarkPlaceholder = translations?.typeform?.landmarkPlaceholder || "e.g. Near Metro Station";
-  const cityLabel = translations?.typeform?.cityDistrict || "City / District";
-  const cityPlaceholder = translations?.typeform?.cityDistrictPlaceholder || "City";
-  const stateLabel = translations?.typeform?.state || "State";
-  const statePlaceholder = translations?.typeform?.statePlaceholder || "State";
+  const flatLabel = translations?.flatHouseNumber || "Flat / House No / Building";
+  const flatPlaceholder = translations?.flatHousePlaceholder || "e.g. Flat 402, Sunshine Apts";
+  const streetLabel = translations?.streetRoadDetails || "Street / Road / Area";
+  const streetPlaceholder = translations?.streetRoadPlaceholder || "e.g. 12th Main Road, Sector 4";
+  const pinLabel = translations?.pinCode || "PIN Code";
+  const pinPlaceholder = translations?.pinCodePlaceholder || "6-digit PIN code";
+  const localityLabel = translations?.localityArea || "Locality / Area";
+  const localityPlaceholder = translations?.localityAreaPlaceholder || "e.g. Indiranagar";
+  const selectLocalityLabel = translations?.selectLocalitySuggestion || "Select locality suggestion";
+  const landmarkLabel = translations?.landmark || "Landmark (Optional)";
+  const landmarkPlaceholder = translations?.landmarkPlaceholder || "e.g. Near Metro Station";
+  const cityLabel = translations?.cityDistrict || "City / District";
+  const cityPlaceholder = translations?.cityDistrictPlaceholder || "City";
+  const stateLabel = translations?.state || "State";
+  const statePlaceholder = translations?.statePlaceholder || "State";
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -172,7 +172,7 @@ export default function AddressInput({
         <View style={styles.loaderRow}>
           <ActivityIndicator size="small" color={theme.primary} />
           <Text style={[styles.loaderText, { color: theme.primaryLight }]}>
-            {translations?.typeform?.fetchingPostalInfo || "Fetching postal information..."}
+            {translations?.fetchingPostalInfo || "Fetching postal information..."}
           </Text>
         </View>
       ) : null}

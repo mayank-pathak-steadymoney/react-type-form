@@ -174,11 +174,11 @@ export default function ReviewScreen({
     return resultGroups;
   }, [activeSteps, moduleConfig, answers, resolveLabel, lang]);
 
-  const reviewTitle = t?.typeform?.reviewYourDetails || "Review Your Details";
-  const reviewSubtitle = t?.typeform?.reviewSubtitle || "Please verify your information before submitting";
-  const editLabel = t?.typeform?.edit || "Edit";
-  const cancelAndExitLabel = t?.typeform?.cancelAndExit || "Cancel & Exit";
-  const confirmAndSubmitLabel = t?.typeform?.confirmAndSubmit || "Confirm & Submit Details";
+  const reviewTitle = t?.reviewYourDetails || "Review Your Details";
+  const reviewSubtitle = t?.reviewSubtitle || "Please verify your information before submitting";
+  const editLabel = t?.edit || "Edit";
+  const cancelAndExitLabel = t?.cancelAndExit || "Cancel & Exit";
+  const confirmAndSubmitLabel = t?.confirmAndSubmit || "Confirm & Submit Details";
 
   return (
     <div className="animate-slide-up-fade w-full max-w-[640px] mx-auto space-y-6 md:space-y-8 select-none">
