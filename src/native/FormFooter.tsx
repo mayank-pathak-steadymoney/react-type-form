@@ -8,6 +8,7 @@ export interface NativeFormFooterProps {
   progressPercent: number;
   currentFieldType?: string;
   activeStepsLength: number;
+  skipReview?: boolean;
   onBack: () => void;
   onCancelEdit: () => void;
   onNext: () => void;
@@ -19,6 +20,7 @@ export default function FormFooter({
   currentStepIndex,
   progressPercent,
   activeStepsLength,
+  skipReview = false,
   onBack,
   onCancelEdit,
   onNext,
@@ -33,12 +35,13 @@ export default function FormFooter({
   const completeLabel = translations?.complete || "complete";
   const saveAndReturnLabel = translations?.saveAndReturn || "Save & Return";
   const reviewDetailsLabel = translations?.reviewDetails || "Review Details";
+  const submitLabel = translations?.submit || "Submit";
   const nextLabel = translations?.next || "Next";
 
   return (
     <View style={[styles.footer, { borderTopColor: theme.border, backgroundColor: theme.background }]}>
       {/* Back / Cancel */}
-      <View style={styles.sideContainer}>
+      <View style={styles.leftContainer}>
         {isEditingFromReview ? (
           <TouchableOpacity
             style={[styles.secondaryButton, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}
@@ -68,12 +71,12 @@ export default function FormFooter({
           </Text>
         ) : (
           <>
-            <Text style={[styles.stepTitle, { color: theme.primaryLight }]}>
+            <Text style={[styles.stepTitle, { color: theme.primaryLight }]} numberOfLines={1}>
               {questionOfTemplate
                 .replace("{current}", String(currentStepIndex + 1))
                 .replace("{total}", String(activeStepsLength))}
             </Text>
-            <Text style={[styles.stepSubtitle, { color: theme.textMuted }]}>
+            <Text style={[styles.stepSubtitle, { color: theme.textMuted }]} numberOfLines={1}>
               {progressPercent}% {completeLabel}
             </Text>
           </>
@@ -81,7 +84,7 @@ export default function FormFooter({
       </View>
 
       {/* Next / Save */}
-      <View style={[styles.sideContainer, { alignItems: "flex-end" }]}>
+      <View style={styles.rightContainer}>
         {isEditingFromReview ? (
           <TouchableOpacity
             style={[styles.primaryButton, { backgroundColor: theme.primary }]}
@@ -96,7 +99,7 @@ export default function FormFooter({
           >
             <Text style={styles.primaryButtonText}>
               {currentStepIndex === activeStepsLength - 1
-                ? reviewDetailsLabel
+                ? (skipReview ? submitLabel : reviewDetailsLabel)
                 : `${nextLabel} →`}
             </Text>
           </TouchableOpacity>
@@ -115,46 +118,56 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  sideContainer: {
-    flex: 1,
+  leftContainer: {
+    minWidth: 70,
+    alignItems: "flex-start",
     justifyContent: "center",
   },
   centerContainer: {
+    flex: 1,
     alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 6,
+  },
+  rightContainer: {
+    minWidth: 70,
+    alignItems: "flex-end",
     justifyContent: "center",
   },
   stepTitle: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
     textTransform: "uppercase",
     letterSpacing: 0.5,
+    textAlign: "center",
   },
   stepSubtitle: {
     fontSize: 10,
     marginTop: 2,
+    textAlign: "center",
   },
   secondaryButton: {
-    height: 42,
-    paddingHorizontal: 16,
-    borderRadius: 21,
+    height: 40,
+    paddingHorizontal: 14,
+    borderRadius: 20,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
   secondaryButtonText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "600",
   },
   primaryButton: {
-    height: 42,
-    paddingHorizontal: 20,
-    borderRadius: 21,
+    height: 40,
+    paddingHorizontal: 18,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
   },
   primaryButtonText: {
     color: "#FFFFFF",
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "700",
   },
 });

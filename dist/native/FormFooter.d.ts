@@ -5,10 +5,11 @@ export interface NativeFormFooterProps {
     progressPercent: number;
     currentFieldType?: string;
     activeStepsLength: number;
+    skipReview?: boolean;
     onBack: () => void;
     onCancelEdit: () => void;
     onNext: () => void;
     onSaveAndReturn: () => void;
 }
-export default function FormFooter({ isEditingFromReview, currentStepIndex, progressPercent, activeStepsLength, onBack, onCancelEdit, onNext, onSaveAndReturn, }: NativeFormFooterProps): React.JSX.Element;
+export default function FormFooter({ isEditingFromReview, currentStepIndex, progressPercent, activeStepsLength, skipReview, onBack, onCancelEdit, onNext, onSaveAndReturn, }: NativeFormFooterProps): React.JSX.Element;
 //# sourceMappingURL=FormFooter.d.ts.map

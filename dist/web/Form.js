@@ -21,7 +21,9 @@ const useFormDialog_1 = require("./hooks/useFormDialog");
 const useKeyboardOffset_1 = require("./hooks/useKeyboardOffset");
 const context_1 = require("./context");
 const utils_1 = require("../core/utils");
-function Form({ initialState, onStateChange, onComplete, schema, calculationsRegistry = {}, validatorsRegistry = {}, source, lang = "en", dialogOnly = false, skipReview = false, skipTerms = false, contextBanner, translations, termsText, user, authLoading = false, initialModuleKey, onLoginRequired, logo, }) {
+const schema_1 = require("../core/schema");
+function Form({ initialState, onStateChange, onComplete, schema: rawSchema, requestedFields, calculationsRegistry = {}, validatorsRegistry = {}, source, lang = "en", dialogOnly = false, skipReview = false, skipTerms = false, contextBanner, translations, termsText, user, authLoading = false, initialModuleKey, onLoginRequired, logo, }) {
+    const schema = (0, schema_1.useSchema)(rawSchema, requestedFields);
     const wizard = (0, useFormWizard_1.useFormWizard)({
         initialState,
         onStateChange,

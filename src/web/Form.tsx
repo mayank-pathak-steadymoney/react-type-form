@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useMemo } from "react";
 import ServiceCard from "./ServiceCard";
 import QuestionRenderer from "./QuestionRenderer";
 import ReceiptScreen from "./ReceiptScreen";
@@ -16,6 +16,7 @@ import { useKeyboardOffset } from "./hooks/useKeyboardOffset";
 import { TypeformWebContext } from "./context";
 import type { FormEngineProps } from "../core/types";
 import { getLocalizedText } from "../core/utils";
+import { useSchema } from "../core/schema";
 
 export interface WebFormProps extends FormEngineProps {
   termsText?: string | null;
@@ -30,7 +31,8 @@ export default function Form({
   initialState,
   onStateChange,
   onComplete,
-  schema,
+  schema: rawSchema,
+  requestedFields,
   calculationsRegistry = {},
   validatorsRegistry = {},
   source,
@@ -47,6 +49,8 @@ export default function Form({
   onLoginRequired,
   logo,
 }: WebFormProps) {
+  const schema = useSchema(rawSchema, requestedFields);
+
   const wizard = useFormWizard({
     initialState,
     onStateChange,

@@ -8,5 +8,5 @@ export interface WebFormProps extends FormEngineProps {
     onLoginRequired?: (moduleKey?: string) => void;
     logo?: React.ReactNode;
 }
-export default function Form({ initialState, onStateChange, onComplete, schema, calculationsRegistry, validatorsRegistry, source, lang, dialogOnly, skipReview, skipTerms, contextBanner, translations, termsText, user, authLoading, initialModuleKey, onLoginRequired, logo, }: WebFormProps): React.JSX.Element;
+export default function Form({ initialState, onStateChange, onComplete, schema: rawSchema, requestedFields, calculationsRegistry, validatorsRegistry, source, lang, dialogOnly, skipReview, skipTerms, contextBanner, translations, termsText, user, authLoading, initialModuleKey, onLoginRequired, logo, }: WebFormProps): React.JSX.Element;
 //# sourceMappingURL=Form.d.ts.map

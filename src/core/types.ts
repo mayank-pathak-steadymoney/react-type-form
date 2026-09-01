@@ -178,6 +178,7 @@ export interface FormEngineProps {
   onStateChange?: (state: SerializableFormState) => void;
   onComplete?: (answers: Record<string, any>) => void;
   schema: SchemaConfig;
+  requestedFields?: string[];
   calculationsRegistry?: Record<string, CalculationFunction>;
   validatorsRegistry?: Record<string, (value: any) => boolean>;
   source?: string;

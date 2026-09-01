@@ -1,3 +1,4 @@
+import React, { useMemo } from "react";
 import {
   StyleSheet,
   View,
@@ -18,6 +19,7 @@ import { TypeformNativeContext } from "./context";
 import { DEFAULT_TYPEFORM_THEME, TypeformTheme } from "./theme";
 import type { FormEngineProps } from "../core/types";
 import { getLocalizedText } from "../core/utils";
+import { useSchema } from "../core/schema";
 
 export interface NativeFormProps extends FormEngineProps {
   termsText?: string | null;
@@ -31,7 +33,8 @@ export default function Form({
   initialState,
   onStateChange,
   onComplete,
-  schema,
+  schema: rawSchema,
+  requestedFields,
   calculationsRegistry = {},
   validatorsRegistry = {},
   source,
@@ -45,6 +48,8 @@ export default function Form({
   onClose,
   logo,
 }: NativeFormProps) {
+  const schema = useSchema(rawSchema, requestedFields);
+
   const wizard = useFormWizard({
     initialState,
     onStateChange,
@@ -159,6 +164,7 @@ export default function Form({
                     progressPercent={wizard.progressPercent}
                     currentFieldType={wizard.currentField?.type}
                     activeStepsLength={wizard.activeSteps.length}
+                    skipReview={skipReview}
                     onBack={wizard.handleBack}
                     onCancelEdit={() => {
                       wizard.setErrorMsg(null);
