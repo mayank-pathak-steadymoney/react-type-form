@@ -9,6 +9,7 @@ import ChoiceInput from "./inputs/ChoiceInput";
 import TabInput from "./inputs/TabInput";
 import AddressInput from "./inputs/AddressInput";
 import ReadonlyInput from "./inputs/ReadonlyInput";
+import UploadInput from "./inputs/UploadInput";
 import type { FieldConfig, OptionConfig, Locale } from "../core/types";
 import { getLocalizedText } from "../core/utils";
 import { useTypeformNative } from "./context";
@@ -146,6 +147,15 @@ export default function QuestionRenderer({
             field={field}
             value={value}
             answers={answers}
+            lang={lang}
+          />
+        )}
+
+        {field.type === "upload" && (
+          <UploadInput
+            field={field}
+            value={value}
+            onChange={onChange}
             lang={lang}
           />
         )}

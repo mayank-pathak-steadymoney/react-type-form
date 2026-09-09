@@ -15,7 +15,7 @@ import ReceiptScreen from "./ReceiptScreen";
 import SubmittingScreen from "./SubmittingScreen";
 import TermsModal from "./TermsModal";
 import { useFormWizard } from "./hooks/useFormWizard";
-import { TypeformNativeContext } from "./context";
+import { TypeformNativeContext, FileUploadHandler } from "./context";
 import { DEFAULT_TYPEFORM_THEME, TypeformTheme } from "./theme";
 import type { FormEngineProps } from "../core/types";
 import { getLocalizedText } from "../core/utils";
@@ -27,6 +27,7 @@ export interface NativeFormProps extends FormEngineProps {
   theme?: Partial<TypeformTheme>;
   onClose?: () => void;
   logo?: React.ReactNode;
+  fileUploadHandler?: FileUploadHandler;
 }
 
 export default function Form({
@@ -47,6 +48,7 @@ export default function Form({
   theme: customTheme,
   onClose,
   logo,
+  fileUploadHandler,
 }: NativeFormProps) {
   const schema = useSchema(rawSchema, requestedFields);
 
@@ -79,6 +81,7 @@ export default function Form({
     translations,
     lang,
     theme: mergedTheme,
+    fileUploadHandler,
   };
 
   return (
@@ -164,6 +167,7 @@ export default function Form({
                     progressPercent={wizard.progressPercent}
                     currentFieldType={wizard.currentField?.type}
                     activeStepsLength={wizard.activeSteps.length}
+                    nonDeferredStepsLength={wizard.nonDeferredSteps.length}
                     skipReview={skipReview}
                     onBack={wizard.handleBack}
                     onCancelEdit={() => {
@@ -171,6 +175,7 @@ export default function Form({
                       wizard.setFormStatus("reviewing");
                       wizard.setIsEditingFromReview(false);
                     }}
+                    onUploadLater={wizard.handleUploadLater}
                     onNext={wizard.handleNext}
                     onSaveAndReturn={wizard.handleSaveAndReturn}
                   />

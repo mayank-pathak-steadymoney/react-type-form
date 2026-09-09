@@ -9,8 +9,10 @@ export interface NativeFormFooterProps {
   currentFieldType?: string;
   activeStepsLength: number;
   skipReview?: boolean;
+  nonDeferredStepsLength?: number;
   onBack: () => void;
   onCancelEdit: () => void;
+  onUploadLater?: () => void;
   onNext: () => void;
   onSaveAndReturn: () => void;
 }
@@ -19,10 +21,13 @@ export default function FormFooter({
   isEditingFromReview,
   currentStepIndex,
   progressPercent,
+  currentFieldType,
   activeStepsLength,
+  nonDeferredStepsLength,
   skipReview = false,
   onBack,
   onCancelEdit,
+  onUploadLater,
   onNext,
   onSaveAndReturn,
 }: NativeFormFooterProps) {
@@ -33,6 +38,7 @@ export default function FormFooter({
   const editingDetailLabel = translations?.editingDetail || "Editing Detail";
   const questionOfTemplate = translations?.questionOf || "Question {current} of {total}";
   const completeLabel = translations?.complete || "complete";
+  const uploadLaterLabel = translations?.uploadLater || "Upload Later";
   const saveAndReturnLabel = translations?.saveAndReturn || "Save & Return";
   const reviewDetailsLabel = translations?.reviewDetails || "Review Details";
   const submitLabel = translations?.submit || "Submit";
@@ -85,6 +91,31 @@ export default function FormFooter({
 
       {/* Next / Save */}
       <View style={styles.rightContainer}>
+        {currentFieldType === "upload" &&
+          nonDeferredStepsLength !== undefined &&
+          currentStepIndex < nonDeferredStepsLength &&
+          onUploadLater && (
+            <TouchableOpacity
+              style={[
+                styles.uploadLaterButton,
+                {
+                  borderColor: theme.border,
+                  backgroundColor: `${theme.primary}12`,
+                },
+              ]}
+              onPress={onUploadLater}
+            >
+              <Text
+                style={[
+                  styles.uploadLaterButtonText,
+                  { color: theme.primaryLight },
+                ]}
+              >
+                {uploadLaterLabel}
+              </Text>
+            </TouchableOpacity>
+          )}
+
         {isEditingFromReview ? (
           <TouchableOpacity
             style={[styles.primaryButton, { backgroundColor: theme.primary }]}
@@ -131,8 +162,22 @@ const styles = StyleSheet.create({
   },
   rightContainer: {
     minWidth: 70,
-    alignItems: "flex-end",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  uploadLaterButton: {
+    height: 40,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: "center",
     justifyContent: "center",
+    marginRight: 8,
+  },
+  uploadLaterButtonText: {
+    fontSize: 12,
+    fontWeight: "600",
   },
   stepTitle: {
     fontSize: 11,
