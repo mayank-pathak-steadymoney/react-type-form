@@ -19,7 +19,7 @@ export default function NumericInput({
   onChange,
   lang,
 }: NativeNumericInputProps) {
-  const { theme } = useTypeformNative();
+  const { theme, translations } = useTypeformNative();
 
   return (
     <View
@@ -37,7 +37,7 @@ export default function NumericInput({
       ) : null}
       <RNTextInput
         style={[styles.input, { color: theme.text }]}
-        placeholder={getLocalizedText(field.placeholder, lang) || "0.00"}
+        placeholder={getLocalizedText(field.placeholder, lang) || translations.numericPlaceholder}
         placeholderTextColor={theme.textMuted}
         value={value !== undefined && value !== null ? String(value) : ""}
         onChangeText={onChange}

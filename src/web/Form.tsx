@@ -15,16 +15,18 @@ import { useFormDialog } from "./hooks/useFormDialog";
 import { useKeyboardOffset } from "./hooks/useKeyboardOffset";
 import { TypeformWebContext } from "./context";
 import type { FormEngineProps } from "../core/types";
-import { getLocalizedText } from "../core/utils";
+import { getLocalizedText, assertTranslations } from "../core/utils";
 import { useSchema } from "../core/schema";
 
 export interface WebFormProps extends FormEngineProps {
   termsText?: string | null;
+  termsError?: string | null;
   user?: any;
   authLoading?: boolean;
   initialModuleKey?: string | null;
   onLoginRequired?: (moduleKey?: string) => void;
   logo?: React.ReactNode;
+  pdfjs?: any;
 }
 
 export default function Form({
@@ -36,19 +38,24 @@ export default function Form({
   calculationsRegistry = {},
   validatorsRegistry = {},
   source,
-  lang = "en",
+  lang,
   dialogOnly = false,
   skipReview = false,
   skipTerms = false,
   contextBanner,
   translations,
   termsText,
+  termsError,
   user,
   authLoading = false,
   initialModuleKey,
   onLoginRequired,
   logo,
+  pdfjs,
+  postalLookup,
+  addressCountry,
 }: WebFormProps) {
+  assertTranslations(translations);
   const schema = useSchema(rawSchema, requestedFields);
 
   const wizard = useFormWizard({
@@ -75,10 +82,14 @@ export default function Form({
 
   const contextValue = {
     translations,
+    t: translations,
     lang,
     termsText,
     user,
     authLoading,
+    pdfjs,
+    postalLookup,
+    addressCountry,
   };
 
   const dialogMarkup = (
@@ -130,6 +141,7 @@ export default function Form({
                   onSubmit={skipTerms ? wizard.handleSubmit : () => wizard.setShowTermsModal(true)}
                   onClose={() => wizard.setActiveModule(null)}
                   lang={lang}
+                  error={wizard.errorMsg}
                 />
               )}
 
@@ -178,9 +190,10 @@ export default function Form({
         </div>
       )}
 
-      {wizard.showTermsModal && (
+      {!skipTerms && wizard.showTermsModal && (
         <TermsModal
           termsText={termsText}
+          termsError={termsError}
           onAgree={() => {
             wizard.setShowTermsModal(false);
             wizard.handleSubmit();

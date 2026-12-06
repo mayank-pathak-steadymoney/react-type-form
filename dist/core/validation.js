@@ -34,9 +34,9 @@ function luhn(raw) {
  * Validate a field value against its ValidationConfig.
  * Returns an error message string if validation fails, or `null` if valid.
  */
-function validateField(config, value, validatorsRegistry = {}, fieldType, lang = "en", t) {
-    const getMsg = (key, defaultMsg, params) => {
-        let msg = t?.validation?.[key] || defaultMsg;
+function validateField(config, value, validatorsRegistry = {}, fieldType, lang, translations) {
+    const getMsg = (key, params) => {
+        let msg = translations.validation[key];
         if (params) {
             for (const [pKey, pVal] of Object.entries(params)) {
                 msg = msg.replace(new RegExp(`\\{${pKey}\\}`, "g"), String(pVal));
@@ -50,7 +50,7 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
                 return null;
             }
             if (!luhn(String(value))) {
-                return getMsg("luhn", "Invalid card number");
+                return getMsg("luhn");
             }
         }
         if (fieldType === "date") {
@@ -61,13 +61,13 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
             const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
             const match = dateRegex.exec(valStr);
             if (!match) {
-                return getMsg("pattern", "Please enter a valid date (DD/MM/YYYY)");
+                return getMsg("invalidDate");
             }
             const day = parseInt(match[1], 10);
             const month = parseInt(match[2], 10);
             const year = parseInt(match[3], 10);
             if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900 || year > 2100) {
-                return getMsg("pattern", "Please enter a valid date (DD/MM/YYYY)");
+                return getMsg("invalidDate");
             }
         }
         return null;
@@ -81,7 +81,7 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
         if (isEmpty) {
             return config.message?.required
                 ? (0, utils_1.getLocalizedText)(config.message.required, lang)
-                : getMsg("required", "This field is required");
+                : getMsg("required");
         }
     }
     // Skip further checks if value is empty and not required
@@ -94,7 +94,7 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
         if (isNaN(num) || num < config.min) {
             return config.message?.min
                 ? (0, utils_1.getLocalizedText)(config.message.min, lang)
-                : getMsg("min", `Minimum amount is ${config.min}`, { min: String(config.min) });
+                : getMsg("min", { min: String(config.min) });
         }
     }
     // ── Max (numeric) ──────────────────────────────────────────────────────
@@ -103,7 +103,7 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
         if (isNaN(num) || num > config.max) {
             return config.message?.max
                 ? (0, utils_1.getLocalizedText)(config.message.max, lang)
-                : getMsg("max", `Maximum amount is ${config.max}`, { max: String(config.max) });
+                : getMsg("max", { max: String(config.max) });
         }
     }
     // ── Min Length (string) ────────────────────────────────────────────────
@@ -112,7 +112,7 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
         if (valStr.length < config.minLength) {
             return config.message?.minLength
                 ? (0, utils_1.getLocalizedText)(config.message.minLength, lang)
-                : getMsg("minLength", `Minimum ${config.minLength} characters required`, { minLength: String(config.minLength) });
+                : getMsg("minLength", { minLength: String(config.minLength) });
         }
     }
     // ── Max Length (string) ────────────────────────────────────────────────
@@ -121,7 +121,7 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
         if (valStr.length > config.maxLength) {
             return config.message?.maxLength
                 ? (0, utils_1.getLocalizedText)(config.message.maxLength, lang)
-                : getMsg("maxLength", `Maximum ${config.maxLength} characters allowed`, { maxLength: String(config.maxLength) });
+                : getMsg("maxLength", { maxLength: String(config.maxLength) });
         }
     }
     // ── Pattern (regex) ────────────────────────────────────────────────────
@@ -130,7 +130,7 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
         if (!regex.test(String(value))) {
             return config.message?.pattern
                 ? (0, utils_1.getLocalizedText)(config.message.pattern, lang)
-                : getMsg("pattern", "Invalid format");
+                : getMsg("pattern");
         }
     }
     // ── Date (built-in for "date" type fields) ─────────────────────────────
@@ -141,7 +141,7 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
         if (!match) {
             return config.message?.pattern
                 ? (0, utils_1.getLocalizedText)(config.message.pattern, lang)
-                : getMsg("pattern", "Please enter a valid date (DD/MM/YYYY)");
+                : getMsg("invalidDate");
         }
         const day = parseInt(match[1], 10);
         const month = parseInt(match[2], 10);
@@ -149,7 +149,7 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
         if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900 || year > 2100) {
             return config.message?.pattern
                 ? (0, utils_1.getLocalizedText)(config.message.pattern, lang)
-                : getMsg("pattern", "Please enter a valid date (DD/MM/YYYY)");
+                : getMsg("invalidDate");
         }
     }
     // ── Card / Luhn (built-in for "card" type fields) ─────────────────────
@@ -157,7 +157,7 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
         if (!luhn(String(value))) {
             return config.message?.luhn
                 ? (0, utils_1.getLocalizedText)(config.message.luhn, lang)
-                : getMsg("luhn", "Invalid card number");
+                : getMsg("luhn");
         }
     }
     // ── Max File Size & Max Files (for uploads, value is an array of file objects) ─
@@ -169,8 +169,8 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
                     if (sizeInMB > config.maxFileSize) {
                         return config.message?.maxFileSize
                             ? (0, utils_1.getLocalizedText)(config.message.maxFileSize, lang)
-                            : getMsg("maxFileSize", `${file.name || 'File'} exceeds max size of ${config.maxFileSize}MB`, {
-                                name: file.name || "File",
+                            : getMsg("maxFileSize", {
+                                name: file.name ? String(file.name) : translations.validation.defaultFileName,
                                 size: String(config.maxFileSize),
                             });
                     }
@@ -180,7 +180,7 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
         if (config.maxFiles !== undefined && value.length > config.maxFiles) {
             return config.message?.maxFiles
                 ? (0, utils_1.getLocalizedText)(config.message.maxFiles, lang)
-                : getMsg("maxFiles", `Maximum ${config.maxFiles} files allowed`, { max: String(config.maxFiles) });
+                : getMsg("maxFiles", { max: String(config.maxFiles) });
         }
     }
     // ── Custom Validator ───────────────────────────────────────────────────
@@ -189,7 +189,7 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang =
         if (validator && !validator(value)) {
             return config.message?.customValidator
                 ? (0, utils_1.getLocalizedText)(config.message.customValidator, lang)
-                : getMsg("customValidator", "Validation failed");
+                : getMsg("customValidator");
         }
     }
     return null;

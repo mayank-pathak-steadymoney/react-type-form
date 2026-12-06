@@ -1,4 +1,10 @@
-import type { ValidationConfig, FieldConfig, Locale } from "./types";
+import type {
+  ValidationConfig,
+  FieldConfig,
+  Locale,
+  TypeformTranslations,
+  TypeformValidationTranslations,
+} from "./types";
 import { getLocalizedText } from "./utils";
 
 // ─── Luhn Algorithm (ISO/IEC 7812) ──────────────────────────────────────────
@@ -44,11 +50,14 @@ export function validateField(
   value: any,
   validatorsRegistry: Record<string, (value: any) => boolean> = {},
   fieldType: FieldConfig["type"],
-  lang: Locale = "en",
-  t?: any
+  lang: Locale,
+  translations: TypeformTranslations
 ): string | null {
-  const getMsg = (key: string, defaultMsg: string, params?: Record<string, string>): string => {
-    let msg = t?.validation?.[key] || defaultMsg;
+  const getMsg = (
+    key: keyof TypeformValidationTranslations,
+    params?: Record<string, string>
+  ): string => {
+    let msg = translations.validation[key];
     if (params) {
       for (const [pKey, pVal] of Object.entries(params)) {
         msg = msg.replace(new RegExp(`\\{${pKey}\\}`, "g"), String(pVal));
@@ -63,7 +72,7 @@ export function validateField(
         return null;
       }
       if (!luhn(String(value))) {
-        return getMsg("luhn", "Invalid card number");
+        return getMsg("luhn");
       }
     }
     if (fieldType === "date") {
@@ -74,13 +83,13 @@ export function validateField(
       const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
       const match = dateRegex.exec(valStr);
       if (!match) {
-        return getMsg("pattern", "Please enter a valid date (DD/MM/YYYY)");
+        return getMsg("invalidDate");
       }
       const day = parseInt(match[1], 10);
       const month = parseInt(match[2], 10);
       const year = parseInt(match[3], 10);
       if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900 || year > 2100) {
-        return getMsg("pattern", "Please enter a valid date (DD/MM/YYYY)");
+        return getMsg("invalidDate");
       }
     }
     return null;
@@ -96,7 +105,7 @@ export function validateField(
     if (isEmpty) {
       return config.message?.required
         ? getLocalizedText(config.message.required, lang)
-        : getMsg("required", "This field is required");
+        : getMsg("required");
     }
   }
 
@@ -111,7 +120,7 @@ export function validateField(
     if (isNaN(num) || num < config.min) {
       return config.message?.min
         ? getLocalizedText(config.message.min, lang)
-        : getMsg("min", `Minimum amount is ${config.min}`, { min: String(config.min) });
+        : getMsg("min", { min: String(config.min) });
     }
   }
 
@@ -121,7 +130,7 @@ export function validateField(
     if (isNaN(num) || num > config.max) {
       return config.message?.max
         ? getLocalizedText(config.message.max, lang)
-        : getMsg("max", `Maximum amount is ${config.max}`, { max: String(config.max) });
+        : getMsg("max", { max: String(config.max) });
     }
   }
 
@@ -131,7 +140,7 @@ export function validateField(
     if (valStr.length < config.minLength) {
       return config.message?.minLength
         ? getLocalizedText(config.message.minLength, lang)
-        : getMsg("minLength", `Minimum ${config.minLength} characters required`, { minLength: String(config.minLength) });
+        : getMsg("minLength", { minLength: String(config.minLength) });
     }
   }
 
@@ -141,7 +150,7 @@ export function validateField(
     if (valStr.length > config.maxLength) {
       return config.message?.maxLength
         ? getLocalizedText(config.message.maxLength, lang)
-        : getMsg("maxLength", `Maximum ${config.maxLength} characters allowed`, { maxLength: String(config.maxLength) });
+        : getMsg("maxLength", { maxLength: String(config.maxLength) });
     }
   }
 
@@ -151,7 +160,7 @@ export function validateField(
     if (!regex.test(String(value))) {
       return config.message?.pattern
         ? getLocalizedText(config.message.pattern, lang)
-        : getMsg("pattern", "Invalid format");
+        : getMsg("pattern");
     }
   }
 
@@ -163,7 +172,7 @@ export function validateField(
     if (!match) {
       return config.message?.pattern
         ? getLocalizedText(config.message.pattern, lang)
-        : getMsg("pattern", "Please enter a valid date (DD/MM/YYYY)");
+        : getMsg("invalidDate");
     }
     const day = parseInt(match[1], 10);
     const month = parseInt(match[2], 10);
@@ -171,7 +180,7 @@ export function validateField(
     if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900 || year > 2100) {
       return config.message?.pattern
         ? getLocalizedText(config.message.pattern, lang)
-        : getMsg("pattern", "Please enter a valid date (DD/MM/YYYY)");
+        : getMsg("invalidDate");
     }
   }
 
@@ -180,7 +189,7 @@ export function validateField(
     if (!luhn(String(value))) {
       return config.message?.luhn
         ? getLocalizedText(config.message.luhn, lang)
-        : getMsg("luhn", "Invalid card number");
+        : getMsg("luhn");
     }
   }
 
@@ -193,8 +202,8 @@ export function validateField(
           if (sizeInMB > config.maxFileSize) {
             return config.message?.maxFileSize
               ? getLocalizedText(config.message.maxFileSize, lang)
-              : getMsg("maxFileSize", `${file.name || 'File'} exceeds max size of ${config.maxFileSize}MB`, {
-                  name: file.name || "File",
+              : getMsg("maxFileSize", {
+                  name: file.name ? String(file.name) : translations.validation.defaultFileName,
                   size: String(config.maxFileSize),
                 });
           }
@@ -205,7 +214,7 @@ export function validateField(
     if (config.maxFiles !== undefined && value.length > config.maxFiles) {
       return config.message?.maxFiles
         ? getLocalizedText(config.message.maxFiles, lang)
-        : getMsg("maxFiles", `Maximum ${config.maxFiles} files allowed`, { max: String(config.maxFiles) });
+        : getMsg("maxFiles", { max: String(config.maxFiles) });
     }
   }
 
@@ -215,7 +224,7 @@ export function validateField(
     if (validator && !validator(value)) {
       return config.message?.customValidator
         ? getLocalizedText(config.message.customValidator, lang)
-        : getMsg("customValidator", "Validation failed");
+        : getMsg("customValidator");
     }
   }
 

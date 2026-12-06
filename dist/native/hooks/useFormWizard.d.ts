@@ -1,16 +1,16 @@
-import type { SchemaConfig, ModuleConfig, SerializableFormState, CalculationFunction, Locale } from "../../core/types";
+import type { SchemaConfig, ModuleConfig, FormEngineProps, SerializableFormState, CalculationFunction, Locale, TypeformTranslations } from "../../core/types";
 export interface UseNativeFormWizardArgs {
     initialState?: SerializableFormState;
     onStateChange?: (state: SerializableFormState) => void;
-    onComplete?: (answers: Record<string, any>) => void;
+    onComplete?: FormEngineProps["onComplete"];
     schema: SchemaConfig;
     calculationsRegistry?: Record<string, CalculationFunction>;
     validatorsRegistry?: Record<string, (value: any) => boolean>;
     source?: string;
-    lang?: Locale;
+    lang: Locale;
     skipReview?: boolean;
     skipTerms?: boolean;
-    translations?: Record<string, any>;
+    translations: TypeformTranslations;
     initialModuleKey?: string | null;
 }
 export declare function useFormWizard({ initialState, onStateChange, onComplete, schema, calculationsRegistry, validatorsRegistry, lang, skipReview, skipTerms, translations, initialModuleKey, }: UseNativeFormWizardArgs): {
@@ -42,7 +42,7 @@ export declare function useFormWizard({ initialState, onStateChange, onComplete,
     handleNext: () => void;
     handleSaveAndReturn: () => void;
     handleEditField: (stepKey: string) => void;
-    handleSubmit: () => void;
+    handleSubmit: () => Promise<void>;
     handleBack: () => void;
     handleAnswerChange: (value: any) => void;
     handleUploadLater: () => void;

@@ -5,28 +5,36 @@ import {
   parseIteratedKey,
 } from "../../core/visibility";
 import { validateField } from "../../core/validation";
-import { resolveOptions, getLocalizedText } from "../../core/utils";
+import {
+  resolveOptions,
+  getLocalizedText,
+  normalizeSubmitResult,
+  extractErrorMessage,
+  assertTranslations,
+} from "../../core/utils";
 import { resolveCalculatedValues, resolveDescriptions } from "../../core/calculations";
 import type {
   SchemaConfig,
   ModuleConfig,
+  FormEngineProps,
   SerializableFormState,
   CalculationFunction,
   Locale,
+  TypeformTranslations,
 } from "../../core/types";
 
 export interface UseNativeFormWizardArgs {
   initialState?: SerializableFormState;
   onStateChange?: (state: SerializableFormState) => void;
-  onComplete?: (answers: Record<string, any>) => void;
+  onComplete?: FormEngineProps["onComplete"];
   schema: SchemaConfig;
   calculationsRegistry?: Record<string, CalculationFunction>;
   validatorsRegistry?: Record<string, (value: any) => boolean>;
   source?: string;
-  lang?: Locale;
+  lang: Locale;
   skipReview?: boolean;
   skipTerms?: boolean;
-  translations?: Record<string, any>;
+  translations: TypeformTranslations;
   initialModuleKey?: string | null;
 }
 
@@ -37,12 +45,13 @@ export function useFormWizard({
   schema,
   calculationsRegistry = {},
   validatorsRegistry = {},
-  lang = "en",
+  lang,
   skipReview = false,
   skipTerms = false,
   translations,
   initialModuleKey = null,
 }: UseNativeFormWizardArgs) {
+  assertTranslations(translations);
   const [activeModule, setActiveModule] = useState<string | null>(
     initialState?.activeModule ?? initialModuleKey ?? (Object.keys(schema.modules).length === 1 ? Object.keys(schema.modules)[0] : null)
   );
@@ -218,7 +227,8 @@ export function useFormWizard({
     setReferenceId("");
   }, []);
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
+    setErrorMsg(null);
     setFormStatus("submitting");
 
     const cleanAnswers = { ...answers };
@@ -230,12 +240,20 @@ export function useFormWizard({
       if (transform) payload = transform(cleanAnswers);
     }
 
-    setTimeout(() => {
-      setReferenceId("FTX-" + Math.floor(10000000 + Math.random() * 90000000));
+    try {
+      const outcome = normalizeSubmitResult(await onComplete?.(payload));
+      if (!outcome.ok) {
+        setErrorMsg(outcome.error);
+        setFormStatus(skipReview ? "editing" : "reviewing");
+        return;
+      }
+      setReferenceId(outcome.referenceId);
       setFormStatus("submitted");
-      onComplete?.(payload);
-    }, 1200);
-  }, [answers, moduleConfig, calculationsRegistry, onComplete]);
+    } catch (error: unknown) {
+      setFormStatus(skipReview ? "editing" : "reviewing");
+      setErrorMsg(extractErrorMessage(error));
+    }
+  }, [answers, moduleConfig, calculationsRegistry, onComplete, skipReview]);
 
   const handleNext = useCallback(() => {
     if (!currentField || !currentStepKey) return;
@@ -246,7 +264,7 @@ export function useFormWizard({
     if (currentField.type === "numeric") {
       const num = parseFloat(value);
       if (isNaN(num) || num <= 0) {
-        setErrorMsg("Please enter a valid positive number.");
+        setErrorMsg(translations.validation.positiveNumber);
         return;
       }
     }
@@ -254,7 +272,7 @@ export function useFormWizard({
     if (currentField.type === "card") {
       const stripped = String(value ?? "").replace(/\s+/g, "");
       if (stripped.length === 0 || !/^\d+$/.test(stripped)) {
-        setErrorMsg("Please enter a valid card number.");
+        setErrorMsg(translations.validation.invalidCardNumber);
         return;
       }
     }
@@ -361,7 +379,7 @@ export function useFormWizard({
     if (currentField.type === "numeric") {
       const num = parseFloat(value);
       if (isNaN(num) || num <= 0) {
-        setErrorMsg("Please enter a valid positive number.");
+        setErrorMsg(translations.validation.positiveNumber);
         return;
       }
     }
@@ -369,7 +387,7 @@ export function useFormWizard({
     if (currentField.type === "card") {
       const stripped = String(value ?? "").replace(/\s+/g, "");
       if (stripped.length === 0 || !/^\d+$/.test(stripped)) {
-        setErrorMsg("Please enter a valid card number.");
+        setErrorMsg(translations.validation.invalidCardNumber);
         return;
       }
     }

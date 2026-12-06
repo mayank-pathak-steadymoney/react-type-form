@@ -6,33 +6,31 @@ import type { Locale } from "../../core/types";
 export interface DatePickerProps {
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
+  placeholder: string;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   label?: string;
-  lang?: Locale;
+  lang: Locale;
 }
 
 export default function DatePicker({
   value,
   onChange,
-  placeholder = "DD/MM/YYYY",
+  placeholder,
   onKeyDown,
   label = "",
-  lang = "en",
+  lang,
 }: DatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const months = useMemo(() => {
-    const localeString = lang === "hi" ? "hi-IN" : lang === "mr" ? "mr-IN" : "en-US";
-    const formatter = new Intl.DateTimeFormat(localeString, { month: "long" });
+    const formatter = new Intl.DateTimeFormat(lang, { month: "long" });
     return Array.from({ length: 12 }, (_, i) => formatter.format(new Date(2000, i, 1)));
   }, [lang]);
 
   const daysOfWeek = useMemo(() => {
-    const localeString = lang === "hi" ? "hi-IN" : lang === "mr" ? "mr-IN" : "en-US";
-    const formatter = new Intl.DateTimeFormat(localeString, { weekday: "short" });
+    const formatter = new Intl.DateTimeFormat(lang, { weekday: "short" });
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(2000, 0, 2 + i);
       const text = formatter.format(d).replace(/\.$/, "");

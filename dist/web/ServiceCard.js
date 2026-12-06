@@ -32,7 +32,7 @@ function ServiceCard({ title, description, isActive = false, icon, onClick, onLo
             }
         }
     };
-    const loginToProceedLabel = t?.loginToProceed || "Login to proceed";
+    const loginToProceedLabel = t.loginToProceed;
     return ((0, jsx_runtime_1.jsxs)("button", { type: "button", tabIndex: 0, onClick: handleCardClick, onKeyDown: handleKeyDown, className: `group relative flex flex-row items-center gap-4 p-5 sm:p-6 rounded-2xl border transition-all duration-300 bg-theme-primary/[0.04] backdrop-blur-md cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary/70 text-left
         lg:flex-col lg:items-start lg:gap-0 lg:p-8 lg:h-[270px] lg:justify-between
         ${isActive

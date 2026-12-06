@@ -6,8 +6,8 @@ import {
   TouchableOpacity,
   ScrollView,
 } from "react-native";
-import type { SuccessScreenConfig, DisplayConfig, Locale } from "../core/types";
-import { getLocalizedText } from "../core/utils";
+import type { SuccessScreenConfig, Locale } from "../core/types";
+import { getLocalizedText, formatDisplayValue } from "../core/utils";
 import { useTypeformNative } from "./context";
 
 export interface NativeReceiptScreenProps {
@@ -17,48 +17,6 @@ export interface NativeReceiptScreenProps {
   referenceId: string;
   onClose: () => void;
   lang: Locale;
-}
-
-function formatReceiptValue(
-  value: any,
-  display: DisplayConfig | undefined,
-  answers: Record<string, any>,
-  resolveLabel: (key: string, value: any) => string,
-  key: string
-): string {
-  if (value === null || value === undefined) return "—";
-
-  if (Array.isArray(value)) {
-    if (value.length === 0) return "—";
-    return value
-      .map((f) => (typeof f === "object" && f !== null && "name" in f ? f.name : String(f)))
-      .join(", ");
-  }
-
-  if (typeof value === "object" && value !== null && "name" in value) {
-    return value.name;
-  }
-
-  if (display) {
-    switch (display.format) {
-      case "currency":
-        return new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: display.currencyCode || "INR",
-          minimumFractionDigits: 0,
-        }).format(Number(value) || 0);
-      case "rate":
-        return `1 ${answers.currency || "—"} = ${(
-          Number(value) || 0
-        ).toFixed(4)} INR`;
-      case "number":
-        return Number(value).toLocaleString();
-      case "text":
-        return resolveLabel(key, value);
-    }
-  }
-
-  return resolveLabel(key, value);
 }
 
 export default function ReceiptScreen({
@@ -71,9 +29,9 @@ export default function ReceiptScreen({
 }: NativeReceiptScreenProps) {
   const { theme, translations } = useTypeformNative();
 
-  const refIdLabel = translations?.refId || "Reference ID";
-  const receiptSummaryTitle = translations?.receiptSummaryTitle || "Application Summary";
-  const doneAndCloseLabel = translations?.doneAndClose || "Done & Close";
+  const refIdLabel = translations.refId;
+  const receiptSummaryTitle = translations.receiptSummaryTitle;
+  const doneAndCloseLabel = translations.doneAndClose;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -86,12 +44,13 @@ export default function ReceiptScreen({
         {getLocalizedText(config.title, lang)}
       </Text>
 
-      {getLocalizedText(config.subtitle, lang) ? (
+      {getLocalizedText(config.subtitle, lang) || referenceId ? (
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
           {getLocalizedText(config.subtitle, lang)}
           {referenceId ? (
             <Text style={{ fontWeight: "700", color: theme.primaryLight }}>
-              {"\n"}{refIdLabel}: {referenceId}
+              {getLocalizedText(config.subtitle, lang) ? "\n" : ""}
+              {refIdLabel}: {referenceId}
             </Text>
           ) : null}
         </Text>
@@ -113,7 +72,10 @@ export default function ReceiptScreen({
                 {getLocalizedText(rf.label, lang)}
               </Text>
               <Text style={[styles.rowValue, { color: theme.text }]}>
-                {formatReceiptValue(val, rf.display, answers, resolveLabel, rf.key)}
+                {formatDisplayValue(val, rf.display, lang, answers, resolveLabel, rf.key, undefined, {
+                  currencyFractionDigits: 0,
+                  rateDecimals: 4,
+                })}
               </Text>
             </View>
           );
@@ -139,7 +101,10 @@ export default function ReceiptScreen({
                       {getLocalizedText(rf.label, lang)}
                     </Text>
                     <Text style={[styles.rowValue, { color: theme.text }]}>
-                      {formatReceiptValue(val, rf.display, iterData, resolveLabel, rf.key)}
+                      {formatDisplayValue(val, rf.display, lang, iterData, resolveLabel, rf.key, undefined, {
+                        currencyFractionDigits: 0,
+                        rateDecimals: 4,
+                      })}
                     </Text>
                   </View>
                 );

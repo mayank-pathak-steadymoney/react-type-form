@@ -13,6 +13,7 @@ import UploadInput from "./inputs/UploadInput";
 import AddressInput from "./inputs/AddressInput";
 import type { FieldConfig, OptionConfig, Locale } from "../core/types";
 import { getLocalizedText } from "../core/utils";
+import { useTypeformWeb } from "./context";
 
 export interface QuestionRendererProps {
   field: FieldConfig;
@@ -43,6 +44,7 @@ export default function QuestionRenderer({
   onKeyDown,
   lang,
 }: QuestionRendererProps) {
+  const { t } = useTypeformWeb();
   const displayLabel = label || getLocalizedText(field.label, lang);
   const [showHelp, setShowHelp] = React.useState(false);
 
@@ -161,7 +163,7 @@ export default function QuestionRenderer({
           <DatePicker
             value={value ?? ""}
             onChange={onChange}
-            placeholder={getLocalizedText(field.placeholder, lang) || "DD/MM/YYYY"}
+            placeholder={getLocalizedText(field.placeholder, lang) || t.datePlaceholder}
             onKeyDown={onKeyDown}
             label={getLocalizedText(field.label, lang)}
             lang={lang}

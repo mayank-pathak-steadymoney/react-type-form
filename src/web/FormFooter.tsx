@@ -38,16 +38,16 @@ export default function FormFooter({
 }: FormFooterProps) {
   const { t } = useTypeformWeb();
 
-  const cancelLabel = t?.cancel || "Cancel";
-  const backLabel = t?.back || "Back";
-  const editingDetailLabel = t?.editingDetail || "Editing Detail";
-  const questionOfTemplate = t?.questionOf || "Question {current} of {total}";
-  const completeLabel = t?.complete || "complete";
-  const uploadLaterLabel = t?.uploadLater || "Upload Later";
-  const orPressLabel = t?.orPress || "or press";
-  const saveAndReturnLabel = t?.saveAndReturn || "Save & Return";
-  const reviewDetailsLabel = t?.reviewDetails || "Review Details";
-  const nextLabel = t?.next || "Next";
+  const cancelLabel = t.cancel;
+  const backLabel = t.back;
+  const editingDetailLabel = t.editingDetail;
+  const questionOfTemplate = t.questionOf;
+  const completeLabel = t.complete;
+  const uploadLaterLabel = t.uploadLater;
+  const orPressLabel = t.orPress;
+  const saveAndReturnLabel = t.saveAndReturn;
+  const reviewDetailsLabel = t.reviewDetails;
+  const nextLabel = t.next;
 
   return (
     <footer

@@ -1,15 +1,15 @@
-import type { SchemaConfig, ModuleConfig, FieldConfig, OptionConfig, SerializableFormState, CalculationFunction, Locale } from "./types";
+import type { SchemaConfig, ModuleConfig, FieldConfig, OptionConfig, FormEngineProps, SerializableFormState, CalculationFunction, Locale, TypeformTranslations } from "./types";
 export interface FormStateMachineOptions {
     initialState?: SerializableFormState;
     schema: SchemaConfig;
     calculationsRegistry?: Record<string, CalculationFunction>;
     validatorsRegistry?: Record<string, (value: any) => boolean>;
-    lang?: Locale;
+    lang: Locale;
     skipReview?: boolean;
     skipTerms?: boolean;
     onStateChange?: (state: SerializableFormState) => void;
-    onComplete?: (answers: Record<string, any>) => void;
-    translations?: Record<string, any>;
+    onComplete?: FormEngineProps["onComplete"];
+    translations: TypeformTranslations;
 }
 export type FormStatus = "editing" | "reviewing" | "submitting" | "submitted";
 export declare class FormStateMachine {
@@ -19,7 +19,7 @@ export declare class FormStateMachine {
     lang: Locale;
     skipReview: boolean;
     skipTerms: boolean;
-    translations?: Record<string, any>;
+    translations: TypeformTranslations;
     activeModule: string | null;
     userAnswers: Record<string, any>;
     skippedUploads: string[];
@@ -58,7 +58,7 @@ export declare class FormStateMachine {
     validateCurrentStep(): boolean;
     handleNext(): boolean;
     saveAndReturn(): boolean;
-    submit(): void;
+    submit(): Promise<void>;
     resolveLabel(key: string, value: any): string;
     private cleanStaleAnswers;
     private notifyStateChange;

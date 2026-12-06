@@ -5,18 +5,22 @@ import { useTypeformWeb } from "./context";
 
 export interface TermsModalProps {
   termsText?: string | null;
+  termsError?: string | null;
   onAgree: () => void;
   onCancel: () => void;
 }
 
-export default function TermsModal({ termsText, onAgree, onCancel }: TermsModalProps) {
+export default function TermsModal({ termsText, termsError, onAgree, onCancel }: TermsModalProps) {
   const { t } = useTypeformWeb();
 
-  const termsTitle = t?.termsAndConditions || "Terms & Conditions";
-  const yourAgreementLabel = t?.yourAgreement || "Your Agreement";
-  const loadingTermsLabel = t?.loadingTerms || "Loading terms...";
-  const agreeLabel = t?.agree || "I Agree & Continue";
-  const cancelLabel = t?.cancel || "Cancel";
+  const termsTitle = t.termsAndConditions;
+  const yourAgreementLabel = t.yourAgreement;
+  const agreeLabel = t.agree;
+  const cancelLabel = t.cancel;
+  const hasTerms = Boolean(termsText && termsText.trim());
+  if (termsText === undefined && !(termsError && termsError.trim())) {
+    throw new Error("TermsModal requires either termsText or termsError when skipTerms is false.");
+  }
 
   return (
     <div className="fixed inset-0 z-55 bg-landing flex flex-col justify-between p-6 md:p-12 animate-fade-in select-none">
@@ -31,15 +35,22 @@ export default function TermsModal({ termsText, onAgree, onCancel }: TermsModalP
           {yourAgreementLabel}
         </h4>
         <div className="flex-1 overflow-y-auto p-5 md:p-6 bg-primary-light/[0.03] border border-primary-light/10 rounded-3xl text-sm text-theme-primary/75 leading-relaxed whitespace-pre-wrap select-text scrollbar-thin">
-          {termsText || loadingTermsLabel}
+          {hasTerms ? (
+            termsText
+          ) : (
+            <p className="text-red-500 font-medium">
+              {termsError}
+            </p>
+          )}
         </div>
       </div>
 
       <div className="flex items-center justify-between max-w-4xl mx-auto w-full pt-4 border-t border-primary-light/10 shrink-0">
         <button
           type="button"
+          disabled={!hasTerms}
           onClick={onAgree}
-          className="h-11 px-8 rounded-full bg-gradient-to-r from-primary to-primary-light text-background font-sans font-bold text-xs sm:text-sm shadow-[0_0_15px_rgba(var(--primary-rgb),0.15)] hover:shadow-[0_0_25px_rgba(var(--primary-rgb),0.35)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+          className="h-11 px-8 rounded-full bg-gradient-to-r from-primary to-primary-light text-background font-sans font-bold text-xs sm:text-sm shadow-[0_0_15px_rgba(var(--primary-rgb),0.15)] hover:shadow-[0_0_25px_rgba(var(--primary-rgb),0.35)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
           {agreeLabel}
         </button>

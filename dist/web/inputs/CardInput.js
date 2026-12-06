@@ -73,7 +73,7 @@ function CardInput({ field, value, onChange, onKeyDown, lang, }) {
         cardDigits.slice(8, 12),
         cardDigits.slice(12, 16),
     ];
-    const enterCardNumberLabel = t?.enterCardNumber || "Enter Card Number";
+    const enterCardNumberLabel = t.enterCardNumber;
     return ((0, jsx_runtime_1.jsxs)("div", { className: "relative w-full max-w-lg mx-auto space-y-5", children: [(0, jsx_runtime_1.jsxs)("div", { className: "flex items-center justify-center gap-2 sm:gap-3", "aria-hidden": "true", children: [cardSegments.map((seg, i) => ((0, jsx_runtime_1.jsx)("div", { className: `
               flex items-center justify-center w-[72px] sm:w-[88px] h-12 sm:h-14
               rounded-xl border font-mono text-lg sm:text-xl tracking-[0.2em]

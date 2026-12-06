@@ -3,6 +3,7 @@
 import React, { useRef, useEffect } from "react";
 import type { FieldConfig, Locale } from "../../core/types";
 import { getLocalizedText } from "../../core/utils";
+import { useTypeformWeb } from "../context";
 
 export interface NumericInputProps {
   field: FieldConfig;
@@ -21,6 +22,7 @@ export default function NumericInput({
   onKeyDown,
   lang,
 }: NumericInputProps) {
+  const { t } = useTypeformWeb();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -41,7 +43,7 @@ export default function NumericInput({
         type="number"
         step="any"
         onKeyDown={onKeyDown}
-        placeholder={getLocalizedText(field.placeholder, lang) || "0.00"}
+        placeholder={getLocalizedText(field.placeholder, lang) || t.numericPlaceholder}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
         className="w-full bg-transparent text-theme-primary focus:outline-none text-3xl md:text-4xl py-2 text-center font-sans tracking-wide"

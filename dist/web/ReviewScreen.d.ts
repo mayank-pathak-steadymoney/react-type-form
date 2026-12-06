@@ -9,7 +9,8 @@ export interface ReviewScreenProps {
     onSubmit: () => void;
     onClose: () => void;
     lang: Locale;
+    error?: string | null;
 }
-export declare function formatReviewValue(value: any, field: FieldConfig | undefined, answers: Record<string, any>, resolveLabel: (key: string, value: any) => string, key: string): string;
-export default function ReviewScreen({ moduleConfig, activeSteps, answers, resolveLabel, onEditField, onSubmit, onClose, lang, }: ReviewScreenProps): React.JSX.Element;
+export declare function formatReviewValue(value: any, field: FieldConfig | undefined, answers: Record<string, any>, resolveLabel: (key: string, value: any) => string, key: string, lang: Locale): string;
+export default function ReviewScreen({ moduleConfig, activeSteps, answers, resolveLabel, onEditField, onSubmit, onClose, lang, error, }: ReviewScreenProps): React.JSX.Element;
 //# sourceMappingURL=ReviewScreen.d.ts.map

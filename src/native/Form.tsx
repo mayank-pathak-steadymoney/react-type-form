@@ -18,11 +18,12 @@ import { useFormWizard } from "./hooks/useFormWizard";
 import { TypeformNativeContext, FileUploadHandler } from "./context";
 import { DEFAULT_TYPEFORM_THEME, TypeformTheme } from "./theme";
 import type { FormEngineProps } from "../core/types";
-import { getLocalizedText } from "../core/utils";
+import { getLocalizedText, assertTranslations } from "../core/utils";
 import { useSchema } from "../core/schema";
 
 export interface NativeFormProps extends FormEngineProps {
   termsText?: string | null;
+  termsError?: string | null;
   initialModuleKey?: string | null;
   theme?: Partial<TypeformTheme>;
   onClose?: () => void;
@@ -39,17 +40,21 @@ export default function Form({
   calculationsRegistry = {},
   validatorsRegistry = {},
   source,
-  lang = "en",
+  lang,
   skipReview = false,
   skipTerms = false,
   translations,
   termsText,
+  termsError,
   initialModuleKey,
   theme: customTheme,
   onClose,
   logo,
   fileUploadHandler,
+  postalLookup,
+  addressCountry,
 }: NativeFormProps) {
+  assertTranslations(translations);
   const schema = useSchema(rawSchema, requestedFields);
 
   const wizard = useFormWizard({
@@ -82,6 +87,8 @@ export default function Form({
     lang,
     theme: mergedTheme,
     fileUploadHandler,
+    postalLookup,
+    addressCountry,
   };
 
   return (
@@ -138,6 +145,7 @@ export default function Form({
                       onSubmit={skipTerms ? wizard.handleSubmit : () => wizard.setShowTermsModal(true)}
                       onClose={handleDismiss}
                       lang={lang}
+                      error={wizard.errorMsg}
                     />
                   )}
 
@@ -183,15 +191,18 @@ export default function Form({
               </View>
             ) : null}
 
-            <TermsModal
-              visible={wizard.showTermsModal}
-              termsText={termsText}
-              onAgree={() => {
-                wizard.setShowTermsModal(false);
-                wizard.handleSubmit();
-              }}
-              onCancel={() => wizard.setShowTermsModal(false)}
-            />
+            {!skipTerms && wizard.showTermsModal && (
+              <TermsModal
+                visible={wizard.showTermsModal}
+                termsText={termsText}
+                termsError={termsError}
+                onAgree={() => {
+                  wizard.setShowTermsModal(false);
+                  wizard.handleSubmit();
+                }}
+                onCancel={() => wizard.setShowTermsModal(false)}
+              />
+            )}
           </KeyboardAvoidingView>
         </SafeAreaView>
       </TypeformNativeContext.Provider>

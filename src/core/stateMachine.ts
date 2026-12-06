@@ -3,13 +3,21 @@ import type {
   ModuleConfig,
   FieldConfig,
   OptionConfig,
+  FormEngineProps,
   SerializableFormState,
   CalculationFunction,
   Locale,
+  TypeformTranslations,
 } from "./types";
 import { getActiveSteps, parseIteratedKey, evaluateVisibility } from "./visibility";
 import { validateField } from "./validation";
-import { resolveOptions, getLocalizedText } from "./utils";
+import {
+  resolveOptions,
+  getLocalizedText,
+  normalizeSubmitResult,
+  extractErrorMessage,
+  assertTranslations,
+} from "./utils";
 import { resolveCalculatedValues, resolveDescriptions } from "./calculations";
 
 export interface FormStateMachineOptions {
@@ -17,12 +25,12 @@ export interface FormStateMachineOptions {
   schema: SchemaConfig;
   calculationsRegistry?: Record<string, CalculationFunction>;
   validatorsRegistry?: Record<string, (value: any) => boolean>;
-  lang?: Locale;
+  lang: Locale;
   skipReview?: boolean;
   skipTerms?: boolean;
   onStateChange?: (state: SerializableFormState) => void;
-  onComplete?: (answers: Record<string, any>) => void;
-  translations?: Record<string, any>;
+  onComplete?: FormEngineProps["onComplete"];
+  translations: TypeformTranslations;
 }
 
 export type FormStatus = "editing" | "reviewing" | "submitting" | "submitted";
@@ -34,7 +42,7 @@ export class FormStateMachine {
   public lang: Locale;
   public skipReview: boolean;
   public skipTerms: boolean;
-  public translations?: Record<string, any>;
+  public translations: TypeformTranslations;
 
   public activeModule: string | null;
   public userAnswers: Record<string, any>;
@@ -47,13 +55,14 @@ export class FormStateMachine {
   public showTermsModal: boolean;
 
   private onStateChange?: (state: SerializableFormState) => void;
-  private onComplete?: (answers: Record<string, any>) => void;
+  private onComplete?: FormEngineProps["onComplete"];
 
   constructor(options: FormStateMachineOptions) {
+    assertTranslations(options.translations);
     this.schema = options.schema;
     this.calculationsRegistry = options.calculationsRegistry || {};
     this.validatorsRegistry = options.validatorsRegistry || {};
-    this.lang = options.lang || "en";
+    this.lang = options.lang;
     this.skipReview = Boolean(options.skipReview);
     this.skipTerms = Boolean(options.skipTerms);
     this.translations = options.translations;
@@ -258,7 +267,7 @@ export class FormStateMachine {
     if (this.currentField.type === "numeric") {
       const num = parseFloat(value);
       if (isNaN(num) || num <= 0) {
-        this.errorMsg = "Please enter a valid positive number.";
+        this.errorMsg = this.translations.validation.positiveNumber;
         return false;
       }
     }
@@ -266,7 +275,7 @@ export class FormStateMachine {
     if (this.currentField.type === "card") {
       const stripped = String(value ?? "").replace(/\s+/g, "");
       if (stripped.length === 0 || !/^\d+$/.test(stripped)) {
-        this.errorMsg = "Please enter a valid card number.";
+        this.errorMsg = this.translations.validation.invalidCardNumber;
         return false;
       }
     }
@@ -412,7 +421,8 @@ export class FormStateMachine {
     return true;
   }
 
-  public submit(): void {
+  public async submit(): Promise<void> {
+    this.errorMsg = null;
     this.formStatus = "submitting";
     this.notifyStateChange();
 
@@ -425,12 +435,22 @@ export class FormStateMachine {
       if (transform) payload = transform(cleanAnswers);
     }
 
-    setTimeout(() => {
-      this.referenceId = "FTX-" + Math.floor(10000000 + Math.random() * 90000000);
+    try {
+      const outcome = normalizeSubmitResult(await this.onComplete?.(payload));
+      if (!outcome.ok) {
+        this.errorMsg = outcome.error;
+        this.formStatus = this.skipReview ? "editing" : "reviewing";
+        this.notifyStateChange();
+        return;
+      }
+      this.referenceId = outcome.referenceId;
       this.formStatus = "submitted";
-      this.onComplete?.(payload);
       this.notifyStateChange();
-    }, 1200);
+    } catch (error: unknown) {
+      this.formStatus = this.skipReview ? "editing" : "reviewing";
+      this.errorMsg = extractErrorMessage(error);
+      this.notifyStateChange();
+    }
   }
 
   public resolveLabel(key: string, value: any): string {

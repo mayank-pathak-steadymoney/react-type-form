@@ -6,13 +6,13 @@ const react_native_1 = require("react-native");
 const utils_1 = require("../../core/utils");
 const context_1 = require("../context");
 function NumericInput({ field, value, answers, onChange, lang, }) {
-    const { theme } = (0, context_1.useTypeformNative)();
+    const { theme, translations } = (0, context_1.useTypeformNative)();
     return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [
             styles.container,
             {
                 borderBottomColor: theme.border,
             },
-        ], children: [answers.currency ? ((0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.currencyPrefix, { color: theme.primaryLight }], children: answers.currency })) : null, (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [styles.input, { color: theme.text }], placeholder: (0, utils_1.getLocalizedText)(field.placeholder, lang) || "0.00", placeholderTextColor: theme.textMuted, value: value !== undefined && value !== null ? String(value) : "", onChangeText: onChange, keyboardType: "numeric", textAlign: "center" })] }));
+        ], children: [answers.currency ? ((0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.currencyPrefix, { color: theme.primaryLight }], children: answers.currency })) : null, (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [styles.input, { color: theme.text }], placeholder: (0, utils_1.getLocalizedText)(field.placeholder, lang) || translations.numericPlaceholder, placeholderTextColor: theme.textMuted, value: value !== undefined && value !== null ? String(value) : "", onChangeText: onChange, keyboardType: "numeric", textAlign: "center" })] }));
 }
 const styles = react_native_1.StyleSheet.create({
     container: {

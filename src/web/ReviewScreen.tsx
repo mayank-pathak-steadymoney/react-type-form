@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import type { ModuleConfig, FieldConfig, Locale } from "../core/types";
 import { parseIteratedKey } from "../core/visibility";
-import { getLocalizedText } from "../core/utils";
+import { getLocalizedText, formatDisplayValue } from "../core/utils";
 import { useTypeformWeb } from "./context";
 
 export interface ReviewScreenProps {
@@ -15,6 +15,7 @@ export interface ReviewScreenProps {
   onSubmit: () => void;
   onClose: () => void;
   lang: Locale;
+  error?: string | null;
 }
 
 interface ReviewItem {
@@ -38,51 +39,19 @@ export function formatReviewValue(
   field: FieldConfig | undefined,
   answers: Record<string, any>,
   resolveLabel: (key: string, value: any) => string,
-  key: string
+  key: string,
+  lang: Locale
 ): string {
-  if (value === null || value === undefined || value === "") {
-    return "—";
-  }
-
-  if (field?.type === "address") {
-    const lines = typeof value === "string" ? value.split("\n") : [];
-    const formatted = lines.filter((line) => line.trim() !== "").join(", ");
-    return formatted || "—";
-  }
-
-  if (Array.isArray(value)) {
-    if (value.length === 0) return "—";
-    return value
-      .map((f) => (typeof f === "object" && f !== null && "name" in f ? f.name : String(f)))
-      .join(", ");
-  }
-
-  if (typeof value === "object" && value !== null && "name" in value) {
-    return value.name;
-  }
-
-  if (field?.display) {
-    switch (field.display.format) {
-      case "currency":
-        return new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: field.display.currencyCode || "INR",
-          minimumFractionDigits: 0,
-        }).format(Number(value) || 0);
-      case "rate":
-        return `1 ${answers.currency || "—"} = ${(
-          Number(value) || 0
-        ).toFixed(4)} INR`;
-      case "number":
-        return Number(value).toLocaleString(undefined, {
-          minimumFractionDigits: 0,
-        });
-      case "text":
-        return resolveLabel(key, value);
-    }
-  }
-
-  return resolveLabel(key, value);
+  return formatDisplayValue(
+    value,
+    field?.display,
+    lang,
+    answers,
+    resolveLabel,
+    key,
+    field?.type,
+    { currencyFractionDigits: 0, rateDecimals: 4, numberFractionDigits: 0 }
+  );
 }
 
 export default function ReviewScreen({
@@ -94,6 +63,7 @@ export default function ReviewScreen({
   onSubmit,
   onClose,
   lang,
+  error,
 }: ReviewScreenProps) {
   const { t } = useTypeformWeb();
 
@@ -107,7 +77,7 @@ export default function ReviewScreen({
       if (!field) return;
 
       const value = answers[stepKey];
-      const displayValue = formatReviewValue(value, field, answers, resolveLabel, stepKey);
+      const displayValue = formatReviewValue(value, field, answers, resolveLabel, stepKey, lang);
       const isEditable = field.type !== "readonly" && !field.calculation;
 
       let segmentKey: string | null = null;
@@ -174,11 +144,11 @@ export default function ReviewScreen({
     return resultGroups;
   }, [activeSteps, moduleConfig, answers, resolveLabel, lang]);
 
-  const reviewTitle = t?.reviewYourDetails || "Review Your Details";
-  const reviewSubtitle = t?.reviewSubtitle || "Please verify your information before submitting";
-  const editLabel = t?.edit || "Edit";
-  const cancelAndExitLabel = t?.cancelAndExit || "Cancel & Exit";
-  const confirmAndSubmitLabel = t?.confirmAndSubmit || "Confirm & Submit Details";
+  const reviewTitle = t.reviewYourDetails;
+  const reviewSubtitle = t.reviewSubtitle;
+  const editLabel = t.edit;
+  const cancelAndExitLabel = t.cancelAndExit;
+  const confirmAndSubmitLabel = t.confirmAndSubmit;
 
   return (
     <div className="animate-slide-up-fade w-full max-w-[640px] mx-auto space-y-6 md:space-y-8 select-none">
@@ -244,6 +214,12 @@ export default function ReviewScreen({
           </div>
         ))}
       </div>
+
+      {error && (
+        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 font-sans text-xs sm:text-sm text-red-500">
+          {error}
+        </div>
+      )}
 
       <div className="flex flex-col sm:flex-row items-center gap-3 pt-4 border-t border-primary-light/10">
         <button

@@ -6,16 +6,16 @@ const react_native_1 = require("react-native");
 const context_1 = require("./context");
 function FormFooter({ isEditingFromReview, currentStepIndex, progressPercent, currentFieldType, activeStepsLength, nonDeferredStepsLength, skipReview = false, onBack, onCancelEdit, onUploadLater, onNext, onSaveAndReturn, }) {
     const { theme, translations } = (0, context_1.useTypeformNative)();
-    const cancelLabel = translations?.cancel || "Cancel";
-    const backLabel = translations?.back || "Back";
-    const editingDetailLabel = translations?.editingDetail || "Editing Detail";
-    const questionOfTemplate = translations?.questionOf || "Question {current} of {total}";
-    const completeLabel = translations?.complete || "complete";
-    const uploadLaterLabel = translations?.uploadLater || "Upload Later";
-    const saveAndReturnLabel = translations?.saveAndReturn || "Save & Return";
-    const reviewDetailsLabel = translations?.reviewDetails || "Review Details";
-    const submitLabel = translations?.submit || "Submit";
-    const nextLabel = translations?.next || "Next";
+    const cancelLabel = translations.cancel;
+    const backLabel = translations.back;
+    const editingDetailLabel = translations.editingDetail;
+    const questionOfTemplate = translations.questionOf;
+    const completeLabel = translations.complete;
+    const uploadLaterLabel = translations.uploadLater;
+    const saveAndReturnLabel = translations.saveAndReturn;
+    const reviewDetailsLabel = translations.reviewDetails;
+    const submitLabel = translations.submit;
+    const nextLabel = translations.next;
     return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.footer, { borderTopColor: theme.border, backgroundColor: theme.background }], children: [(0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.leftContainer, children: isEditingFromReview ? ((0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { style: [styles.secondaryButton, { backgroundColor: theme.cardBackground, borderColor: theme.border }], onPress: onCancelEdit, children: (0, jsx_runtime_1.jsxs)(react_native_1.Text, { style: [styles.secondaryButtonText, { color: theme.textSecondary }], children: ["\u2190 ", cancelLabel] }) })) : currentStepIndex > 0 ? ((0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { style: [styles.secondaryButton, { backgroundColor: theme.cardBackground, borderColor: theme.border }], onPress: onBack, children: (0, jsx_runtime_1.jsxs)(react_native_1.Text, { style: [styles.secondaryButtonText, { color: theme.textSecondary }], children: ["\u2190 ", backLabel] }) })) : null }), (0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.centerContainer, children: isEditingFromReview ? ((0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.stepTitle, { color: theme.primaryLight }], children: editingDetailLabel })) : ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.stepTitle, { color: theme.primaryLight }], numberOfLines: 1, children: questionOfTemplate
                                 .replace("{current}", String(currentStepIndex + 1))
                                 .replace("{total}", String(activeStepsLength)) }), (0, jsx_runtime_1.jsxs)(react_native_1.Text, { style: [styles.stepSubtitle, { color: theme.textMuted }], numberOfLines: 1, children: [progressPercent, "% ", completeLabel] })] })) }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.rightContainer, children: [currentFieldType === "upload" &&

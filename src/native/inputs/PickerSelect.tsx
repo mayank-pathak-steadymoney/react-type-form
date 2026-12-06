@@ -44,9 +44,9 @@ export default function PickerSelect({
     );
   }, [options, search, lang]);
 
-  const selectOptionLabel = translations?.selectOption || "Select an option";
-  const typeToSearchLabel = translations?.typeToSearch || "Type to search...";
-  const closeLabel = translations?.close || "Close";
+  const selectOptionLabel = translations.selectOption;
+  const typeToSearchLabel = translations.typeToSearch;
+  const closeLabel = translations.close;
 
   return (
     <View style={styles.container}>

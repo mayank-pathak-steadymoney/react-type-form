@@ -27,7 +27,7 @@ export default function CardInput({
   lang,
 }: NativeCardInputProps) {
   const { theme, translations } = useTypeformNative();
-  const enterCardNumberLabel = translations?.enterCardNumber || "Enter Card Number";
+  const enterCardNumberLabel = translations.enterCardNumber;
 
   return (
     <View style={styles.container}>

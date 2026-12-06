@@ -39,10 +39,19 @@ const react_1 = __importStar(require("react"));
 const react_native_1 = require("react-native");
 const context_1 = require("../context");
 function AddressInput({ value, onChange, }) {
-    const { theme, translations } = (0, context_1.useTypeformNative)();
+    const { theme, translations, postalLookup, addressCountry } = (0, context_1.useTypeformNative)();
     const initialData = react_1.default.useMemo(() => {
         if (!value || typeof value !== "string") {
-            return { flat: "", street: "", locality: "", landmark: "", city: "", pin: "", state: "" };
+            return {
+                flat: "",
+                street: "",
+                locality: "",
+                landmark: "",
+                city: "",
+                pin: "",
+                state: "",
+                country: addressCountry ?? "",
+            };
         }
         const lines = value.split("\n");
         const flat = lines[0]?.trim() || "";
@@ -51,6 +60,7 @@ function AddressInput({ value, onChange, }) {
         const landmark = lines[3]?.trim() || "";
         const cityPin = lines[4]?.trim() || "";
         const state = lines[5]?.trim() || "";
+        const country = lines[6]?.trim() || addressCountry || "";
         let city = "";
         let pin = "";
         if (cityPin.includes(" - ")) {
@@ -67,8 +77,8 @@ function AddressInput({ value, onChange, }) {
         else if (cityPin) {
             city = cityPin;
         }
-        return { flat, street, locality, landmark, city, pin, state };
-    }, [value]);
+        return { flat, street, locality, landmark, city, pin, state, country };
+    }, [value, addressCountry]);
     const [flat, setFlat] = (0, react_1.useState)(initialData.flat);
     const [street, setStreet] = (0, react_1.useState)(initialData.street);
     const [locality, setLocality] = (0, react_1.useState)(initialData.locality);
@@ -76,6 +86,7 @@ function AddressInput({ value, onChange, }) {
     const [city, setCity] = (0, react_1.useState)(initialData.city);
     const [pin, setPin] = (0, react_1.useState)(initialData.pin);
     const [state, setState] = (0, react_1.useState)(initialData.state);
+    const [country, setCountry] = (0, react_1.useState)(initialData.country);
     const [suggestions, setSuggestions] = (0, react_1.useState)([]);
     const [isLoading, setIsLoading] = (0, react_1.useState)(false);
     const [isReadOnlyFields, setIsReadOnlyFields] = (0, react_1.useState)(false);
@@ -87,8 +98,9 @@ function AddressInput({ value, onChange, }) {
         setCity(initialData.city);
         setPin(initialData.pin);
         setState(initialData.state);
+        setCountry(initialData.country);
     }, [initialData]);
-    const handleFieldChange = (updatedFlat, updatedStreet, updatedLocality, updatedLandmark, updatedCity, updatedPin, updatedState) => {
+    const handleFieldChange = (updatedFlat, updatedStreet, updatedLocality, updatedLandmark, updatedCity, updatedPin, updatedState, updatedCountry = country) => {
         const cityTrim = updatedCity.trim();
         const pinTrim = updatedPin.trim();
         let cityPin = "";
@@ -108,66 +120,64 @@ function AddressInput({ value, onChange, }) {
             updatedLandmark.trim(),
             cityPin,
             updatedState.trim(),
-            "INDIA",
+            (addressCountry ?? updatedCountry).trim(),
         ].join("\n");
         onChange(compiled);
     };
     (0, react_1.useEffect)(() => {
-        if (pin.length === 6) {
-            setIsLoading(true);
-            fetch(`https://api.postalpincode.in/pincode/${pin}`)
-                .then((res) => res.json())
-                .then((data) => {
-                if (data &&
-                    data[0] &&
-                    data[0].Status === "Success" &&
-                    Array.isArray(data[0].PostOffice) &&
-                    data[0].PostOffice.length > 0) {
-                    const offices = data[0].PostOffice;
-                    const names = offices.map((o) => o.Name).sort();
-                    const firstOffice = offices[0];
-                    const fetchedCity = firstOffice.District || "";
-                    const fetchedState = firstOffice.State || "";
-                    setSuggestions(names);
-                    setCity(fetchedCity);
-                    setState(fetchedState);
-                    setIsReadOnlyFields(true);
-                    handleFieldChange(flat, street, locality, landmark, fetchedCity, pin, fetchedState);
-                }
-                else {
-                    setSuggestions([]);
-                    setIsReadOnlyFields(false);
-                }
-            })
-                .catch(() => {
-                setSuggestions([]);
-                setIsReadOnlyFields(false);
-            })
-                .finally(() => {
-                setIsLoading(false);
-            });
-        }
-        else {
+        if (!postalLookup || pin.length !== 6) {
             setSuggestions([]);
             setIsReadOnlyFields(false);
+            return;
         }
-    }, [pin]);
-    const flatLabel = translations?.flatHouseNumber || "Flat / House No / Building";
-    const flatPlaceholder = translations?.flatHousePlaceholder || "e.g. Flat 402, Sunshine Apts";
-    const streetLabel = translations?.streetRoadDetails || "Street / Road / Area";
-    const streetPlaceholder = translations?.streetRoadPlaceholder || "e.g. 12th Main Road, Sector 4";
-    const pinLabel = translations?.pinCode || "PIN Code";
-    const pinPlaceholder = translations?.pinCodePlaceholder || "6-digit PIN code";
-    const localityLabel = translations?.localityArea || "Locality / Area";
-    const localityPlaceholder = translations?.localityAreaPlaceholder || "e.g. Indiranagar";
-    const selectLocalityLabel = translations?.selectLocalitySuggestion || "Select locality suggestion";
-    const landmarkLabel = translations?.landmark || "Landmark (Optional)";
-    const landmarkPlaceholder = translations?.landmarkPlaceholder || "e.g. Near Metro Station";
-    const cityLabel = translations?.cityDistrict || "City / District";
-    const cityPlaceholder = translations?.cityDistrictPlaceholder || "City";
-    const stateLabel = translations?.state || "State";
-    const statePlaceholder = translations?.statePlaceholder || "State";
-    return ((0, jsx_runtime_1.jsxs)(react_native_1.ScrollView, { style: styles.container, contentContainerStyle: styles.content, children: [isLoading ? ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.loaderRow, children: [(0, jsx_runtime_1.jsx)(react_native_1.ActivityIndicator, { size: "small", color: theme.primary }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.loaderText, { color: theme.primaryLight }], children: translations?.fetchingPostalInfo || "Fetching postal information..." })] })) : null, (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.fieldGroup, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.fieldLabel, { color: theme.textSecondary }], children: flatLabel }), (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.cardBackground }], placeholder: flatPlaceholder, placeholderTextColor: theme.textMuted, value: flat, onChangeText: (text) => {
+        let cancelled = false;
+        setIsLoading(true);
+        postalLookup(pin)
+            .then((res) => {
+            if (cancelled)
+                return;
+            if (res) {
+                setSuggestions(res.suggestions);
+                setCity(res.city);
+                setState(res.state);
+                setIsReadOnlyFields(true);
+                handleFieldChange(flat, street, locality, landmark, res.city, pin, res.state, country);
+            }
+            else {
+                setSuggestions([]);
+                setIsReadOnlyFields(false);
+            }
+        })
+            .catch(() => {
+            if (cancelled)
+                return;
+            setSuggestions([]);
+            setIsReadOnlyFields(false);
+        })
+            .finally(() => {
+            if (!cancelled)
+                setIsLoading(false);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [pin, postalLookup]);
+    const flatLabel = translations.flatHouseNumber;
+    const flatPlaceholder = translations.flatHousePlaceholder;
+    const streetLabel = translations.streetRoadDetails;
+    const streetPlaceholder = translations.streetRoadPlaceholder;
+    const pinLabel = translations.pinCode;
+    const pinPlaceholder = translations.pinCodePlaceholder;
+    const localityLabel = translations.localityArea;
+    const localityPlaceholder = translations.localityAreaPlaceholder;
+    const selectLocalityLabel = translations.selectLocalitySuggestion;
+    const landmarkLabel = translations.landmark;
+    const landmarkPlaceholder = translations.landmarkPlaceholder;
+    const cityLabel = translations.cityDistrict;
+    const cityPlaceholder = translations.cityDistrictPlaceholder;
+    const stateLabel = translations.state;
+    const statePlaceholder = translations.statePlaceholder;
+    return ((0, jsx_runtime_1.jsxs)(react_native_1.ScrollView, { style: styles.container, contentContainerStyle: styles.content, children: [isLoading ? ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.loaderRow, children: [(0, jsx_runtime_1.jsx)(react_native_1.ActivityIndicator, { size: "small", color: theme.primary }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.loaderText, { color: theme.primaryLight }], children: translations.fetchingPostalInfo })] })) : null, (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.fieldGroup, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.fieldLabel, { color: theme.textSecondary }], children: flatLabel }), (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.cardBackground }], placeholder: flatPlaceholder, placeholderTextColor: theme.textMuted, value: flat, onChangeText: (text) => {
                             setFlat(text);
                             handleFieldChange(text, street, locality, landmark, city, pin, state);
                         } })] }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.fieldGroup, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.fieldLabel, { color: theme.textSecondary }], children: streetLabel }), (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.cardBackground }], placeholder: streetPlaceholder, placeholderTextColor: theme.textMuted, value: street, onChangeText: (text) => {
@@ -218,7 +228,17 @@ function AddressInput({ value, onChange, }) {
                                 ], editable: !isReadOnlyFields, placeholder: statePlaceholder, placeholderTextColor: theme.textMuted, value: state, onChangeText: (text) => {
                                     setState(text);
                                     handleFieldChange(flat, street, locality, landmark, city, pin, text);
-                                } })] })] })] }));
+                                } })] })] }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.fieldGroup, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.fieldLabel, { color: theme.textSecondary }], children: translations.country }), (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [
+                            styles.input,
+                            {
+                                color: addressCountry ? theme.textMuted : theme.text,
+                                borderColor: theme.border,
+                                backgroundColor: theme.cardBackground,
+                            },
+                        ], editable: !addressCountry, placeholder: translations.countryPlaceholder, placeholderTextColor: theme.textMuted, value: addressCountry ?? country, onChangeText: (text) => {
+                            setCountry(text);
+                            handleFieldChange(flat, street, locality, landmark, city, pin, state, text);
+                        } })] })] }));
 }
 const styles = react_native_1.StyleSheet.create({
     container: {

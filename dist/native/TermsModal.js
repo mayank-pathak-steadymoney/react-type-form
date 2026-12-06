@@ -5,14 +5,22 @@ const jsx_runtime_1 = require("react/jsx-runtime");
 const react_native_1 = require("react-native");
 const react_native_safe_area_context_1 = require("react-native-safe-area-context");
 const context_1 = require("./context");
-function TermsModal({ visible, termsText, onAgree, onCancel, }) {
+function TermsModal({ visible, termsText, termsError, onAgree, onCancel, }) {
     const { theme, translations } = (0, context_1.useTypeformNative)();
-    const termsTitle = translations?.termsAndConditions || "Terms & Conditions";
-    const yourAgreementLabel = translations?.yourAgreement || "Your Agreement";
-    const loadingTermsLabel = translations?.loadingTerms || "Loading terms...";
-    const agreeLabel = translations?.agree || "I Agree & Continue";
-    const cancelLabel = translations?.cancel || "Cancel";
-    return ((0, jsx_runtime_1.jsx)(react_native_1.Modal, { visible: visible, animationType: "slide", presentationStyle: "fullScreen", onRequestClose: onCancel, children: (0, jsx_runtime_1.jsx)(react_native_safe_area_context_1.SafeAreaProvider, { children: (0, jsx_runtime_1.jsxs)(react_native_safe_area_context_1.SafeAreaView, { style: [styles.safeArea, { backgroundColor: theme.background }], edges: ["top", "bottom", "left", "right"], children: [(0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.header, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.headerTitle, { color: theme.text }], children: termsTitle }) }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.body, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.sectionTitle, { color: theme.textMuted }], children: yourAgreementLabel }), (0, jsx_runtime_1.jsx)(react_native_1.ScrollView, { style: [styles.termsBox, { backgroundColor: theme.cardBackground, borderColor: theme.border }], contentContainerStyle: styles.termsContent, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.termsText, { color: theme.textSecondary }], children: termsText || loadingTermsLabel }) })] }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.footer, { borderTopColor: theme.border }], children: [(0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { style: [styles.agreeButton, { backgroundColor: theme.primary }], onPress: onAgree, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: styles.agreeButtonText, children: agreeLabel }) }), (0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { style: styles.cancelButton, onPress: onCancel, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.cancelButtonText, { color: theme.textSecondary }], children: cancelLabel }) })] })] }) }) }));
+    if (!visible)
+        return null;
+    const termsTitle = translations.termsAndConditions;
+    const yourAgreementLabel = translations.yourAgreement;
+    const agreeLabel = translations.agree;
+    const cancelLabel = translations.cancel;
+    const hasTerms = Boolean(termsText && termsText.trim());
+    if (termsText === undefined && !(termsError && termsError.trim())) {
+        throw new Error("TermsModal requires either termsText or termsError when skipTerms is false.");
+    }
+    return ((0, jsx_runtime_1.jsx)(react_native_1.Modal, { visible: visible, animationType: "slide", presentationStyle: "fullScreen", onRequestClose: onCancel, children: (0, jsx_runtime_1.jsx)(react_native_safe_area_context_1.SafeAreaProvider, { children: (0, jsx_runtime_1.jsxs)(react_native_safe_area_context_1.SafeAreaView, { style: [styles.safeArea, { backgroundColor: theme.background }], edges: ["top", "bottom", "left", "right"], children: [(0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.header, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.headerTitle, { color: theme.text }], children: termsTitle }) }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.body, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.sectionTitle, { color: theme.textMuted }], children: yourAgreementLabel }), (0, jsx_runtime_1.jsx)(react_native_1.ScrollView, { style: [styles.termsBox, { backgroundColor: theme.cardBackground, borderColor: theme.border }], contentContainerStyle: styles.termsContent, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.termsText, { color: hasTerms ? theme.textSecondary : theme.error }], children: hasTerms ? termsText : termsError }) })] }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.footer, { borderTopColor: theme.border }], children: [(0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { style: [
+                                    styles.agreeButton,
+                                    { backgroundColor: theme.primary, opacity: hasTerms ? 1 : 0.4 },
+                                ], disabled: !hasTerms, onPress: onAgree, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: styles.agreeButtonText, children: agreeLabel }) }), (0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { style: styles.cancelButton, onPress: onCancel, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.cancelButtonText, { color: theme.textSecondary }], children: cancelLabel }) })] })] }) }) }));
 }
 const styles = react_native_1.StyleSheet.create({
     safeArea: {

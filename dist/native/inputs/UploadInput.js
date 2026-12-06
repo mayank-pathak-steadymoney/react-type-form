@@ -37,69 +37,37 @@ function UploadInput({ field, value, onChange, }) {
             return;
         setIsPicking(true);
         try {
-            if (fileUploadHandler) {
-                const picked = await fileUploadHandler(field);
-                if (Array.isArray(picked) && picked.length > 0) {
-                    const remaining = maxFiles !== undefined
-                        ? maxFiles - uploadedFiles.length
-                        : picked.length;
-                    const newEntries = picked.slice(0, Math.max(0, remaining));
-                    onChange([...uploadedFiles, ...newEntries]);
-                }
-                return;
+            if (!fileUploadHandler) {
+                throw new Error("UploadInput requires a fileUploadHandler prop on Form.");
             }
-            // Dynamically detect react-native-document-picker if available in host runtime
-            let DocumentPicker = null;
-            try {
-                DocumentPicker = require("react-native-document-picker");
+            const picked = await fileUploadHandler(field);
+            if (Array.isArray(picked) && picked.length > 0) {
+                const remaining = maxFiles !== undefined
+                    ? maxFiles - uploadedFiles.length
+                    : picked.length;
+                const newEntries = picked.slice(0, Math.max(0, remaining));
+                onChange([...uploadedFiles, ...newEntries]);
             }
-            catch { }
-            if (DocumentPicker && typeof DocumentPicker.pick === "function") {
-                const results = await DocumentPicker.pick({
-                    allowMultiSelection: maxFiles !== undefined ? maxFiles > 1 : true,
-                    type: [DocumentPicker.types?.allFiles || "*/*"],
-                });
-                if (Array.isArray(results) && results.length > 0) {
-                    const remaining = maxFiles !== undefined
-                        ? maxFiles - uploadedFiles.length
-                        : results.length;
-                    const newEntries = results
-                        .slice(0, Math.max(0, remaining))
-                        .map((res) => ({
-                        name: res.name || "Document",
-                        size: res.size || 0,
-                        type: res.type || "application/octet-stream",
-                        uri: res.uri,
-                    }));
-                    onChange([...uploadedFiles, ...newEntries]);
-                }
-                return;
-            }
-            const unavailableMsg = translations?.filePickerUnavailable ||
-                "File picker is not configured for this application.";
-            react_native_1.Alert.alert("", unavailableMsg);
         }
         catch (err) {
             const isCancel = err?.code === "DOCUMENT_PICKER_CANCELED" ||
                 err?.message?.includes?.("canceled") ||
                 err?.message?.includes?.("cancelled");
             if (!isCancel && err?.message) {
-                react_native_1.Alert.alert("Error", err.message);
+                react_native_1.Alert.alert("", err.message);
             }
         }
         finally {
             setIsPicking(false);
         }
     };
-    const addMoreFilesLabel = translations?.addMoreFiles || "Add more files";
-    const tapToUploadLabel = translations?.tapToUpload ||
-        translations?.uploadFiles ||
-        "Tap to upload files";
-    const maxFilesReachedLabel = translations?.maxFilesReached || "Maximum {max} files reached";
-    const anyFileTypeLabel = translations?.anyFileType || "Any file type supported";
-    const maxFileSizeTemplate = translations?.maxFileSize || "Max {size}MB";
-    const filesCountTemplate = translations?.filesCount || "{current} of {max} files";
-    const closeLabel = translations?.close || "✕";
+    const addMoreFilesLabel = translations.addMoreFiles;
+    const tapToUploadLabel = translations.tapToUpload;
+    const maxFilesReachedLabel = translations.maxFilesReached;
+    const anyFileTypeLabel = translations.anyNumberOfFiles;
+    const maxFileSizeTemplate = translations.maxFileSize;
+    const filesCountTemplate = translations.filesCount;
+    const closeLabel = translations.close;
     const subtitleParts = [];
     if (field.validation?.maxFileSize) {
         subtitleParts.push(maxFileSizeTemplate.replace("{size}", String(field.validation.maxFileSize)));

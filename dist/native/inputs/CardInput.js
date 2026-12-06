@@ -15,7 +15,7 @@ function formatCardDigits(raw) {
 }
 function CardInput({ field, value, onChange, lang, }) {
     const { theme, translations } = (0, context_1.useTypeformNative)();
-    const enterCardNumberLabel = translations?.enterCardNumber || "Enter Card Number";
+    const enterCardNumberLabel = translations.enterCardNumber;
     return ((0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.container, children: (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [
                 styles.input,
                 {

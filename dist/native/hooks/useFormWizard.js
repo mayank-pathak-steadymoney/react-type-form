@@ -6,7 +6,8 @@ const visibility_1 = require("../../core/visibility");
 const validation_1 = require("../../core/validation");
 const utils_1 = require("../../core/utils");
 const calculations_1 = require("../../core/calculations");
-function useFormWizard({ initialState, onStateChange, onComplete, schema, calculationsRegistry = {}, validatorsRegistry = {}, lang = "en", skipReview = false, skipTerms = false, translations, initialModuleKey = null, }) {
+function useFormWizard({ initialState, onStateChange, onComplete, schema, calculationsRegistry = {}, validatorsRegistry = {}, lang, skipReview = false, skipTerms = false, translations, initialModuleKey = null, }) {
+    (0, utils_1.assertTranslations)(translations);
     const [activeModule, setActiveModule] = (0, react_1.useState)(initialState?.activeModule ?? initialModuleKey ?? (Object.keys(schema.modules).length === 1 ? Object.keys(schema.modules)[0] : null));
     const [userAnswers, setUserAnswers] = (0, react_1.useState)(initialState?.answers ?? {});
     const [skippedUploads, setSkippedUploads] = (0, react_1.useState)(() => {
@@ -140,7 +141,8 @@ function useFormWizard({ initialState, onStateChange, onComplete, schema, calcul
         setFormStatus("editing");
         setReferenceId("");
     }, []);
-    const handleSubmit = (0, react_1.useCallback)(() => {
+    const handleSubmit = (0, react_1.useCallback)(async () => {
+        setErrorMsg(null);
         setFormStatus("submitting");
         const cleanAnswers = { ...answers };
         delete cleanAnswers.__skippedUploads;
@@ -150,12 +152,21 @@ function useFormWizard({ initialState, onStateChange, onComplete, schema, calcul
             if (transform)
                 payload = transform(cleanAnswers);
         }
-        setTimeout(() => {
-            setReferenceId("FTX-" + Math.floor(10000000 + Math.random() * 90000000));
+        try {
+            const outcome = (0, utils_1.normalizeSubmitResult)(await onComplete?.(payload));
+            if (!outcome.ok) {
+                setErrorMsg(outcome.error);
+                setFormStatus(skipReview ? "editing" : "reviewing");
+                return;
+            }
+            setReferenceId(outcome.referenceId);
             setFormStatus("submitted");
-            onComplete?.(payload);
-        }, 1200);
-    }, [answers, moduleConfig, calculationsRegistry, onComplete]);
+        }
+        catch (error) {
+            setFormStatus(skipReview ? "editing" : "reviewing");
+            setErrorMsg((0, utils_1.extractErrorMessage)(error));
+        }
+    }, [answers, moduleConfig, calculationsRegistry, onComplete, skipReview]);
     const handleNext = (0, react_1.useCallback)(() => {
         if (!currentField || !currentStepKey)
             return;
@@ -164,14 +175,14 @@ function useFormWizard({ initialState, onStateChange, onComplete, schema, calcul
         if (currentField.type === "numeric") {
             const num = parseFloat(value);
             if (isNaN(num) || num <= 0) {
-                setErrorMsg("Please enter a valid positive number.");
+                setErrorMsg(translations.validation.positiveNumber);
                 return;
             }
         }
         if (currentField.type === "card") {
             const stripped = String(value ?? "").replace(/\s+/g, "");
             if (stripped.length === 0 || !/^\d+$/.test(stripped)) {
-                setErrorMsg("Please enter a valid card number.");
+                setErrorMsg(translations.validation.invalidCardNumber);
                 return;
             }
         }
@@ -262,14 +273,14 @@ function useFormWizard({ initialState, onStateChange, onComplete, schema, calcul
         if (currentField.type === "numeric") {
             const num = parseFloat(value);
             if (isNaN(num) || num <= 0) {
-                setErrorMsg("Please enter a valid positive number.");
+                setErrorMsg(translations.validation.positiveNumber);
                 return;
             }
         }
         if (currentField.type === "card") {
             const stripped = String(value ?? "").replace(/\s+/g, "");
             if (stripped.length === 0 || !/^\d+$/.test(stripped)) {
-                setErrorMsg("Please enter a valid card number.");
+                setErrorMsg(translations.validation.invalidCardNumber);
                 return;
             }
         }

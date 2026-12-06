@@ -1,6 +1,11 @@
 import { createContext, useContext } from "react";
-import type { Locale, FieldConfig } from "../core/types";
-import { DEFAULT_TYPEFORM_THEME, TypeformTheme } from "./theme";
+import type {
+  Locale,
+  FieldConfig,
+  PostalLookupHandler,
+  TypeformTranslations,
+} from "../core/types";
+import { TypeformTheme } from "./theme";
 
 export interface UploadedFile {
   name: string;
@@ -14,17 +19,20 @@ export interface UploadedFile {
 export type FileUploadHandler = (field: FieldConfig) => Promise<UploadedFile[]>;
 
 export interface TypeformNativeContextValue {
-  translations?: Record<string, any>;
+  translations: TypeformTranslations;
   lang: Locale;
   theme: TypeformTheme;
   fileUploadHandler?: FileUploadHandler;
+  postalLookup?: PostalLookupHandler;
+  addressCountry?: string;
 }
 
-export const TypeformNativeContext = createContext<TypeformNativeContextValue>({
-  lang: "en",
-  theme: DEFAULT_TYPEFORM_THEME,
-});
+export const TypeformNativeContext = createContext<TypeformNativeContextValue | null>(null);
 
-export function useTypeformNative() {
-  return useContext(TypeformNativeContext);
+export function useTypeformNative(): TypeformNativeContextValue {
+  const ctx = useContext(TypeformNativeContext);
+  if (!ctx) {
+    throw new Error("useTypeformNative must be used within a TypeformNativeContext.Provider.");
+  }
+  return ctx;
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import type { Locale, SuccessScreenConfig, DisplayConfig } from "../core/types";
-import { getLocalizedText } from "../core/utils";
+import type { Locale, SuccessScreenConfig } from "../core/types";
+import { getLocalizedText, formatDisplayValue } from "../core/utils";
 import { useTypeformWeb } from "./context";
 
 export interface ReceiptScreenProps {
@@ -12,50 +12,6 @@ export interface ReceiptScreenProps {
   referenceId: string;
   onClose: () => void;
   lang: Locale;
-}
-
-function formatReceiptValue(
-  value: any,
-  display: DisplayConfig | undefined,
-  answers: Record<string, any>,
-  resolveLabel: (key: string, value: any) => string,
-  key: string
-): string {
-  if (value === null || value === undefined) return "—";
-
-  if (Array.isArray(value)) {
-    if (value.length === 0) return "—";
-    return value
-      .map((f) => (typeof f === "object" && f !== null && "name" in f ? f.name : String(f)))
-      .join(", ");
-  }
-
-  if (typeof value === "object" && value !== null && "name" in value) {
-    return value.name;
-  }
-
-  if (display) {
-    switch (display.format) {
-      case "currency":
-        return new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: display.currencyCode || "INR",
-          minimumFractionDigits: 2,
-        }).format(Number(value) || 0);
-      case "rate":
-        return `1 ${answers.currency || "—"} = ${(
-          Number(value) || 0
-        ).toFixed(4)} INR`;
-      case "number":
-        return Number(value).toLocaleString(undefined, {
-          minimumFractionDigits: 2,
-        });
-      case "text":
-        return resolveLabel(key, value);
-    }
-  }
-
-  return resolveLabel(key, value);
 }
 
 export default function ReceiptScreen({
@@ -68,9 +24,9 @@ export default function ReceiptScreen({
 }: ReceiptScreenProps) {
   const { t } = useTypeformWeb();
 
-  const refIdLabel = t?.refId || "Reference ID";
-  const receiptSummaryTitle = t?.receiptSummaryTitle || "Application Summary";
-  const doneAndCloseLabel = t?.doneAndClose || "Done & Close";
+  const refIdLabel = t.refId;
+  const receiptSummaryTitle = t.receiptSummaryTitle;
+  const doneAndCloseLabel = t.doneAndClose;
 
   return (
     <div className="animate-slide-up-fade flex flex-col items-center text-center max-w-lg mx-auto space-y-8">
@@ -94,12 +50,12 @@ export default function ReceiptScreen({
         <h3 className="font-serif text-2xl sm:text-3xl font-medium text-theme-primary">
           {getLocalizedText(config.title, lang)}
         </h3>
-        {getLocalizedText(config.subtitle, lang) && (
+        {(getLocalizedText(config.subtitle, lang) || referenceId) && (
           <p className="font-sans text-xs text-theme-primary/50 mt-1">
             {getLocalizedText(config.subtitle, lang)}
             {referenceId && (
               <>
-                {" "}
+                {getLocalizedText(config.subtitle, lang) ? " " : ""}
                 {refIdLabel}:{" "}
                 <span className="font-mono text-primary-light font-semibold">
                   {referenceId}
@@ -129,13 +85,11 @@ export default function ReceiptScreen({
                 className="text-right text-theme-primary font-medium truncate max-w-[200px]"
                 title={String(val)}
               >
-                {formatReceiptValue(
-                  val,
-                  rf.display,
-                  answers,
-                  resolveLabel,
-                  rf.key
-                )}
+                {formatDisplayValue(val, rf.display, lang, answers, resolveLabel, rf.key, undefined, {
+                  currencyFractionDigits: 2,
+                  rateDecimals: 4,
+                  numberFractionDigits: 2,
+                })}
               </span>
             </div>
           );
@@ -165,13 +119,11 @@ export default function ReceiptScreen({
                       className="text-right text-theme-primary font-medium truncate max-w-[200px]"
                       title={String(val)}
                     >
-                      {formatReceiptValue(
-                        val,
-                        rf.display,
-                        iterData,
-                        resolveLabel,
-                        rf.key
-                      )}
+                      {formatDisplayValue(val, rf.display, lang, iterData, resolveLabel, rf.key, undefined, {
+                        currencyFractionDigits: 2,
+                        rateDecimals: 4,
+                        numberFractionDigits: 2,
+                      })}
                     </span>
                   </div>
                 );

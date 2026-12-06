@@ -7,41 +7,10 @@ const react_native_1 = require("react-native");
 const visibility_1 = require("../core/visibility");
 const utils_1 = require("../core/utils");
 const context_1 = require("./context");
-function formatReviewValue(value, field, answers, resolveLabel, key) {
-    if (value === null || value === undefined || value === "") {
-        return "—";
-    }
-    if (field?.type === "address") {
-        const lines = typeof value === "string" ? value.split("\n") : [];
-        const formatted = lines.filter((line) => line.trim() !== "").join(", ");
-        return formatted || "—";
-    }
-    if (Array.isArray(value)) {
-        if (value.length === 0)
-            return "—";
-        return value
-            .map((f) => (typeof f === "object" && f !== null && "name" in f ? f.name : String(f)))
-            .join(", ");
-    }
-    if (field?.display) {
-        switch (field.display.format) {
-            case "currency":
-                return new Intl.NumberFormat("en-IN", {
-                    style: "currency",
-                    currency: field.display.currencyCode || "INR",
-                    minimumFractionDigits: 0,
-                }).format(Number(value) || 0);
-            case "rate":
-                return `1 ${answers.currency || "—"} = ${(Number(value) || 0).toFixed(4)} INR`;
-            case "number":
-                return Number(value).toLocaleString();
-            case "text":
-                return resolveLabel(key, value);
-        }
-    }
-    return resolveLabel(key, value);
+function formatReviewValue(value, field, answers, resolveLabel, key, lang) {
+    return (0, utils_1.formatDisplayValue)(value, field?.display, lang, answers, resolveLabel, key, field?.type, { currencyFractionDigits: 0, rateDecimals: 4 });
 }
-function ReviewScreen({ moduleConfig, activeSteps, answers, resolveLabel, onEditField, onSubmit, onClose, lang, }) {
+function ReviewScreen({ moduleConfig, activeSteps, answers, resolveLabel, onEditField, onSubmit, onClose, lang, error, }) {
     const { theme, translations } = (0, context_1.useTypeformNative)();
     const groups = (0, react_1.useMemo)(() => {
         const resultGroups = [];
@@ -52,7 +21,7 @@ function ReviewScreen({ moduleConfig, activeSteps, answers, resolveLabel, onEdit
             if (!field)
                 return;
             const value = answers[stepKey];
-            const displayValue = formatReviewValue(value, field, answers, resolveLabel, stepKey);
+            const displayValue = formatReviewValue(value, field, answers, resolveLabel, stepKey, lang);
             const isEditable = field.type !== "readonly" && !field.calculation;
             let segmentKey = null;
             let segmentLabel = "";
@@ -110,18 +79,21 @@ function ReviewScreen({ moduleConfig, activeSteps, answers, resolveLabel, onEdit
         });
         return resultGroups;
     }, [activeSteps, moduleConfig, answers, resolveLabel, lang]);
-    const reviewTitle = translations?.reviewYourDetails || "Review Your Details";
-    const reviewSubtitle = translations?.reviewSubtitle || "Please verify your information before submitting";
-    const editLabel = translations?.edit || "Edit";
-    const cancelAndExitLabel = translations?.cancelAndExit || "Cancel & Exit";
-    const confirmAndSubmitLabel = translations?.confirmAndSubmit || "Confirm & Submit Details";
+    const reviewTitle = translations.reviewYourDetails;
+    const reviewSubtitle = translations.reviewSubtitle;
+    const editLabel = translations.edit;
+    const cancelAndExitLabel = translations.cancelAndExit;
+    const confirmAndSubmitLabel = translations.confirmAndSubmit;
     return ((0, jsx_runtime_1.jsxs)(react_native_1.ScrollView, { style: styles.container, contentContainerStyle: styles.content, children: [(0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.header, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.title, { color: theme.text }], children: reviewTitle }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.subtitle, { color: theme.textSecondary }], children: reviewSubtitle })] }), (0, jsx_runtime_1.jsx)(react_native_1.View, { style: styles.groupsContainer, children: groups.map((group, gIdx) => ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.groupWrapper, children: [group.type === "repeatable" && group.title ? ((0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.groupTitle, { color: theme.primaryLight }], children: group.title })) : null, (0, jsx_runtime_1.jsx)(react_native_1.View, { style: [styles.groupCard, { backgroundColor: theme.cardBackground, borderColor: theme.border }], children: group.items.map((item, idx) => ((0, jsx_runtime_1.jsxs)(react_native_1.TouchableOpacity, { style: [
                                     styles.itemRow,
                                     {
                                         borderBottomColor: theme.border,
                                         borderBottomWidth: idx < group.items.length - 1 ? react_native_1.StyleSheet.hairlineWidth : 0,
                                     },
-                                ], onPress: () => item.isEditable && onEditField(item.stepKey), disabled: !item.isEditable, children: [(0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.itemInfo, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.itemLabel, { color: theme.textMuted }], children: (0, utils_1.getLocalizedText)(item.field.label, lang) }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.itemValue, { color: theme.text }], children: item.displayValue })] }), item.isEditable ? ((0, jsx_runtime_1.jsxs)(react_native_1.Text, { style: [styles.editButton, { color: theme.primaryLight }], children: [editLabel, " \u270E"] })) : null] }, item.stepKey))) })] }, gIdx))) }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.actions, children: [(0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { style: [styles.cancelBtn, { borderColor: theme.border, backgroundColor: theme.cardBackground }], onPress: onClose, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.cancelBtnText, { color: theme.textSecondary }], children: cancelAndExitLabel }) }), (0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { style: [styles.submitBtn, { backgroundColor: theme.primary }], onPress: onSubmit, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: styles.submitBtnText, children: confirmAndSubmitLabel }) })] })] }));
+                                ], onPress: () => item.isEditable && onEditField(item.stepKey), disabled: !item.isEditable, children: [(0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.itemInfo, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.itemLabel, { color: theme.textMuted }], children: (0, utils_1.getLocalizedText)(item.field.label, lang) }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.itemValue, { color: theme.text }], children: item.displayValue })] }), item.isEditable ? ((0, jsx_runtime_1.jsxs)(react_native_1.Text, { style: [styles.editButton, { color: theme.primaryLight }], children: [editLabel, " \u270E"] })) : null] }, item.stepKey))) })] }, gIdx))) }), error ? ((0, jsx_runtime_1.jsx)(react_native_1.View, { style: [
+                    styles.errorBanner,
+                    { backgroundColor: theme.errorBackground, borderColor: theme.error },
+                ], children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.errorText, { color: theme.error }], children: error }) })) : null, (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.actions, children: [(0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { style: [styles.cancelBtn, { borderColor: theme.border, backgroundColor: theme.cardBackground }], onPress: onClose, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.cancelBtnText, { color: theme.textSecondary }], children: cancelAndExitLabel }) }), (0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { style: [styles.submitBtn, { backgroundColor: theme.primary }], onPress: onSubmit, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: styles.submitBtnText, children: confirmAndSubmitLabel }) })] })] }));
 }
 const styles = react_native_1.StyleSheet.create({
     container: {
@@ -189,6 +161,19 @@ const styles = react_native_1.StyleSheet.create({
     },
     editButton: {
         fontSize: 12,
+        fontWeight: "600",
+    },
+    errorBanner: {
+        width: "100%",
+        maxWidth: 420,
+        marginTop: 16,
+        paddingHorizontal: 14,
+        paddingVertical: 12,
+        borderRadius: 12,
+        borderWidth: 1,
+    },
+    errorText: {
+        fontSize: 13,
         fontWeight: "600",
     },
     actions: {

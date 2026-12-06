@@ -9,6 +9,7 @@ export interface NativeReviewScreenProps {
     onSubmit: () => void;
     onClose: () => void;
     lang: Locale;
+    error?: string | null;
 }
-export default function ReviewScreen({ moduleConfig, activeSteps, answers, resolveLabel, onEditField, onSubmit, onClose, lang, }: NativeReviewScreenProps): React.JSX.Element;
+export default function ReviewScreen({ moduleConfig, activeSteps, answers, resolveLabel, onEditField, onSubmit, onClose, lang, error, }: NativeReviewScreenProps): React.JSX.Element;
 //# sourceMappingURL=ReviewScreen.d.ts.map

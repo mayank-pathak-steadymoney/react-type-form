@@ -39,10 +39,19 @@ const jsx_runtime_1 = require("react/jsx-runtime");
 const react_1 = __importStar(require("react"));
 const context_1 = require("../context");
 function AddressInput({ value, onChange, onKeyDown, }) {
-    const { t } = (0, context_1.useTypeformWeb)();
+    const { t, postalLookup, addressCountry } = (0, context_1.useTypeformWeb)();
     const initialData = react_1.default.useMemo(() => {
         if (!value || typeof value !== "string") {
-            return { flat: "", street: "", locality: "", landmark: "", city: "", pin: "", state: "" };
+            return {
+                flat: "",
+                street: "",
+                locality: "",
+                landmark: "",
+                city: "",
+                pin: "",
+                state: "",
+                country: addressCountry ?? "",
+            };
         }
         const lines = value.split("\n");
         const flat = lines[0]?.trim() || "";
@@ -51,6 +60,7 @@ function AddressInput({ value, onChange, onKeyDown, }) {
         const landmark = lines[3]?.trim() || "";
         const cityPin = lines[4]?.trim() || "";
         const state = lines[5]?.trim() || "";
+        const country = lines[6]?.trim() || addressCountry || "";
         let city = "";
         let pin = "";
         if (cityPin.includes(" - ")) {
@@ -67,8 +77,8 @@ function AddressInput({ value, onChange, onKeyDown, }) {
         else if (cityPin) {
             city = cityPin;
         }
-        return { flat, street, locality, landmark, city, pin, state };
-    }, [value]);
+        return { flat, street, locality, landmark, city, pin, state, country };
+    }, [value, addressCountry]);
     const [flat, setFlat] = (0, react_1.useState)(initialData.flat);
     const [street, setStreet] = (0, react_1.useState)(initialData.street);
     const [locality, setLocality] = (0, react_1.useState)(initialData.locality);
@@ -76,6 +86,7 @@ function AddressInput({ value, onChange, onKeyDown, }) {
     const [city, setCity] = (0, react_1.useState)(initialData.city);
     const [pin, setPin] = (0, react_1.useState)(initialData.pin);
     const [state, setState] = (0, react_1.useState)(initialData.state);
+    const [country, setCountry] = (0, react_1.useState)(initialData.country);
     const [suggestions, setSuggestions] = (0, react_1.useState)([]);
     const [isLoading, setIsLoading] = (0, react_1.useState)(false);
     const [isReadOnlyFields, setIsReadOnlyFields] = (0, react_1.useState)(false);
@@ -87,8 +98,9 @@ function AddressInput({ value, onChange, onKeyDown, }) {
         setCity(initialData.city);
         setPin(initialData.pin);
         setState(initialData.state);
+        setCountry(initialData.country);
     }, [initialData]);
-    const handleFieldChange = (updatedFlat, updatedStreet, updatedLocality, updatedLandmark, updatedCity, updatedPin, updatedState) => {
+    const handleFieldChange = (updatedFlat, updatedStreet, updatedLocality, updatedLandmark, updatedCity, updatedPin, updatedState, updatedCountry = country) => {
         const cityTrim = updatedCity.trim();
         const pinTrim = updatedPin.trim();
         let cityPin = "";
@@ -108,89 +120,66 @@ function AddressInput({ value, onChange, onKeyDown, }) {
             updatedLandmark.trim(),
             cityPin,
             updatedState.trim(),
-            "INDIA",
+            (addressCountry ?? updatedCountry).trim(),
         ].join("\n");
         onChange(compiled);
     };
     (0, react_1.useEffect)(() => {
-        if (pin.length === 6) {
-            const cacheKey = `pincode_cache_${pin}`;
-            const cached = typeof window !== "undefined" ? window.localStorage.getItem(cacheKey) : null;
-            if (cached) {
-                try {
-                    const { suggestions: cachedSuggestions, city: cachedCity, state: cachedState } = JSON.parse(cached);
-                    setSuggestions(cachedSuggestions);
-                    setCity(cachedCity);
-                    setState(cachedState);
-                    setIsReadOnlyFields(true);
-                    handleFieldChange(flat, street, locality, landmark, cachedCity, pin, cachedState);
-                    return;
-                }
-                catch {
-                    window.localStorage.removeItem(cacheKey);
-                }
-            }
-            setIsLoading(true);
-            fetch(`https://api.postalpincode.in/pincode/${pin}`)
-                .then((res) => res.json())
-                .then((data) => {
-                if (data && data[0] && data[0].Status === "Success" && Array.isArray(data[0].PostOffice) && data[0].PostOffice.length > 0) {
-                    const offices = data[0].PostOffice;
-                    const names = offices.map((o) => o.Name).sort();
-                    const firstOffice = offices[0];
-                    const fetchedCity = firstOffice.District || "";
-                    const fetchedState = firstOffice.State || "";
-                    try {
-                        window.localStorage.setItem(cacheKey, JSON.stringify({
-                            suggestions: names,
-                            city: fetchedCity,
-                            state: fetchedState,
-                        }));
-                    }
-                    catch {
-                        // Ignore quota errors
-                    }
-                    setSuggestions(names);
-                    setCity(fetchedCity);
-                    setState(fetchedState);
-                    setIsReadOnlyFields(true);
-                    handleFieldChange(flat, street, locality, landmark, fetchedCity, pin, fetchedState);
-                }
-                else {
-                    setSuggestions([]);
-                    setIsReadOnlyFields(false);
-                }
-            })
-                .catch(() => {
-                setSuggestions([]);
-                setIsReadOnlyFields(false);
-            })
-                .finally(() => {
-                setIsLoading(false);
-            });
-        }
-        else {
+        if (!postalLookup || pin.length !== 6) {
             setSuggestions([]);
             setIsReadOnlyFields(false);
+            return;
         }
-    }, [pin]);
-    const fetchingPostalLabel = t?.fetchingPostalInfo || "Fetching postal information...";
-    const flatLabel = t?.flatHouseNumber || "Flat / House No / Building";
-    const flatPlaceholder = t?.flatHousePlaceholder || "e.g. Flat 402, Sunshine Apts";
-    const streetLabel = t?.streetRoadDetails || "Street / Road / Area";
-    const streetPlaceholder = t?.streetRoadPlaceholder || "e.g. 12th Main Road, Sector 4";
-    const pinLabel = t?.pinCode || "PIN Code";
-    const pinPlaceholder = t?.pinCodePlaceholder || "6-digit PIN code";
-    const localityLabel = t?.localityArea || "Locality / Area";
-    const localityPlaceholder = t?.localityAreaPlaceholder || "e.g. Indiranagar";
-    const selectLocalityLabel = t?.selectLocalitySuggestion || "Select locality suggestion";
-    const landmarkLabel = t?.landmark || "Landmark (Optional)";
-    const landmarkPlaceholder = t?.landmarkPlaceholder || "e.g. Near Metro Station";
-    const cityLabel = t?.cityDistrict || "City / District";
-    const cityPlaceholder = t?.cityDistrictPlaceholder || "City";
-    const stateLabel = t?.state || "State";
-    const statePlaceholder = t?.statePlaceholder || "State";
-    const countryLabel = t?.country || "Country";
+        let cancelled = false;
+        setIsLoading(true);
+        postalLookup(pin)
+            .then((res) => {
+            if (cancelled)
+                return;
+            if (res) {
+                setSuggestions(res.suggestions);
+                setCity(res.city);
+                setState(res.state);
+                setIsReadOnlyFields(true);
+                handleFieldChange(flat, street, locality, landmark, res.city, pin, res.state, country);
+            }
+            else {
+                setSuggestions([]);
+                setIsReadOnlyFields(false);
+            }
+        })
+            .catch(() => {
+            if (cancelled)
+                return;
+            setSuggestions([]);
+            setIsReadOnlyFields(false);
+        })
+            .finally(() => {
+            if (!cancelled)
+                setIsLoading(false);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [pin, postalLookup]);
+    const fetchingPostalLabel = t.fetchingPostalInfo;
+    const flatLabel = t.flatHouseNumber;
+    const flatPlaceholder = t.flatHousePlaceholder;
+    const streetLabel = t.streetRoadDetails;
+    const streetPlaceholder = t.streetRoadPlaceholder;
+    const pinLabel = t.pinCode;
+    const pinPlaceholder = t.pinCodePlaceholder;
+    const localityLabel = t.localityArea;
+    const localityPlaceholder = t.localityAreaPlaceholder;
+    const selectLocalityLabel = t.selectLocalitySuggestion;
+    const landmarkLabel = t.landmark;
+    const landmarkPlaceholder = t.landmarkPlaceholder;
+    const cityLabel = t.cityDistrict;
+    const cityPlaceholder = t.cityDistrictPlaceholder;
+    const stateLabel = t.state;
+    const statePlaceholder = t.statePlaceholder;
+    const countryLabel = t.country;
+    const countryPlaceholder = t.countryPlaceholder;
     return ((0, jsx_runtime_1.jsxs)("div", { className: "relative w-full max-w-lg mx-auto bg-theme-primary/[0.02] p-6 rounded-3xl border border-theme-primary/5 space-y-4 text-left font-sans animate-slide-up-fade", children: [isLoading && ((0, jsx_runtime_1.jsxs)("div", { className: "absolute inset-0 bg-background/75 backdrop-blur-[2px] rounded-3xl flex flex-col items-center justify-center space-y-3 z-30 pointer-events-auto select-none", children: [(0, jsx_runtime_1.jsx)("div", { className: "h-8 w-8 rounded-full border-2 border-primary/20 border-t-primary animate-spin" }), (0, jsx_runtime_1.jsx)("span", { className: "text-xs font-semibold text-primary-light tracking-wider animate-pulse", children: fetchingPostalLabel })] })), (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("label", { className: "block text-xs font-semibold text-theme-primary/50 mb-1 uppercase tracking-wider", children: flatLabel }), (0, jsx_runtime_1.jsx)("input", { type: "text", placeholder: flatPlaceholder, value: flat, onChange: (e) => {
                             setFlat(e.target.value);
                             handleFieldChange(e.target.value, street, locality, landmark, city, pin, state);
@@ -225,6 +214,11 @@ function AddressInput({ value, onChange, onKeyDown, }) {
                                     handleFieldChange(flat, street, locality, landmark, city, pin, e.target.value);
                                 }, onKeyDown: onKeyDown, className: `w-full border rounded-xl px-4 py-3 text-sm focus:outline-none transition-colors ${isReadOnlyFields
                                     ? "bg-theme-primary/[0.06] border-theme-primary/5 text-theme-primary/40 cursor-not-allowed font-semibold"
-                                    : "bg-theme-primary/[0.04] border-theme-primary/10 text-theme-primary focus:border-primary"}` })] })] }), (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("label", { className: "block text-xs font-semibold text-theme-primary/30 mb-1 uppercase tracking-wider", children: countryLabel }), (0, jsx_runtime_1.jsx)("input", { type: "text", value: "INDIA", readOnly: true, className: "w-full bg-theme-primary/[0.06] border border-theme-primary/5 rounded-xl px-4 py-3 text-theme-primary/40 text-sm outline-none cursor-not-allowed font-semibold tracking-wider" })] })] }));
+                                    : "bg-theme-primary/[0.04] border-theme-primary/10 text-theme-primary focus:border-primary"}` })] })] }), (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("label", { className: "block text-xs font-semibold text-theme-primary/30 mb-1 uppercase tracking-wider", children: countryLabel }), (0, jsx_runtime_1.jsx)("input", { type: "text", placeholder: countryPlaceholder, value: addressCountry ?? country, readOnly: Boolean(addressCountry), onChange: (e) => {
+                            setCountry(e.target.value);
+                            handleFieldChange(flat, street, locality, landmark, city, pin, state, e.target.value);
+                        }, onKeyDown: onKeyDown, className: `w-full border rounded-xl px-4 py-3 text-sm focus:outline-none transition-colors ${addressCountry
+                            ? "bg-theme-primary/[0.06] border-theme-primary/5 text-theme-primary/40 cursor-not-allowed font-semibold tracking-wider"
+                            : "bg-theme-primary/[0.04] border-theme-primary/10 text-theme-primary focus:border-primary"}` })] })] }));
 }
 //# sourceMappingURL=AddressInput.js.map

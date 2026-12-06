@@ -92,6 +92,8 @@ export interface CompoundVisibilityConfig {
 export interface DisplayConfig {
     format: "currency" | "rate" | "number" | "text";
     currencyCode?: string;
+    quoteCurrencyCode?: string;
+    numberLocale?: string;
 }
 export interface ValidationConfig {
     required?: boolean;
@@ -131,20 +133,111 @@ export interface SerializableFormState {
     currentStepIndex: number;
     answers: Record<string, any>;
 }
+export interface TypeformValidationTranslations {
+    required: string;
+    min: string;
+    max: string;
+    minLength: string;
+    maxLength: string;
+    pattern: string;
+    invalidDate: string;
+    positiveNumber: string;
+    invalidCardNumber: string;
+    luhn: string;
+    maxFileSize: string;
+    maxFiles: string;
+    customValidator: string;
+    defaultFileName: string;
+}
+export interface TypeformTranslations {
+    formTitle: string;
+    cancel: string;
+    back: string;
+    next: string;
+    submit: string;
+    edit: string;
+    close: string;
+    pressEscToExit: string;
+    editingDetail: string;
+    questionOf: string;
+    complete: string;
+    uploadLater: string;
+    orPress: string;
+    saveAndReturn: string;
+    reviewDetails: string;
+    reviewYourDetails: string;
+    reviewSubtitle: string;
+    cancelAndExit: string;
+    confirmAndSubmit: string;
+    termsAndConditions: string;
+    yourAgreement: string;
+    agree: string;
+    doneAndClose: string;
+    refId: string;
+    receiptSummaryTitle: string;
+    loginToProceed: string;
+    enterCardNumber: string;
+    selectOption: string;
+    typeToSearch: string;
+    datePlaceholder: string;
+    numericPlaceholder: string;
+    addMoreFiles: string;
+    dragAndDropFiles: string;
+    tapToUpload: string;
+    anyNumberOfFiles: string;
+    maxFilesReached: string;
+    maxFileSize: string;
+    filesCount: string;
+    fetchingPostalInfo: string;
+    flatHouseNumber: string;
+    flatHousePlaceholder: string;
+    streetRoadDetails: string;
+    streetRoadPlaceholder: string;
+    pinCode: string;
+    pinCodePlaceholder: string;
+    localityArea: string;
+    localityAreaPlaceholder: string;
+    selectLocalitySuggestion: string;
+    landmark: string;
+    landmarkPlaceholder: string;
+    cityDistrict: string;
+    cityDistrictPlaceholder: string;
+    state: string;
+    statePlaceholder: string;
+    country: string;
+    countryPlaceholder: string;
+    validation: TypeformValidationTranslations;
+}
+export interface PostalLookupResult {
+    city: string;
+    state: string;
+    suggestions: string[];
+}
+export type PostalLookupHandler = (postalCode: string) => Promise<PostalLookupResult | null>;
+export type FormSubmitResult = {
+    success?: true;
+    referenceId?: string;
+} | {
+    success: false;
+    error: string;
+};
+export type FormCompleteResult = void | boolean | string | FormSubmitResult;
 export interface FormEngineProps {
     initialState?: SerializableFormState;
     onStateChange?: (state: SerializableFormState) => void;
-    onComplete?: (answers: Record<string, any>) => void;
+    onComplete?: (answers: Record<string, any>) => FormCompleteResult | Promise<FormCompleteResult>;
     schema: SchemaConfig;
     requestedFields?: string[];
     calculationsRegistry?: Record<string, CalculationFunction>;
     validatorsRegistry?: Record<string, (value: any) => boolean>;
     source?: string;
-    lang?: Locale;
+    lang: Locale;
     dialogOnly?: boolean;
     skipReview?: boolean;
     skipTerms?: boolean;
     contextBanner?: any;
-    translations?: Record<string, any>;
+    translations: TypeformTranslations;
+    postalLookup?: PostalLookupHandler;
+    addressCountry?: string;
 }
 //# sourceMappingURL=types.d.ts.map

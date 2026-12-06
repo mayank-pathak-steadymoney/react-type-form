@@ -1,4 +1,4 @@
-import type { Locale, FieldConfig } from "../core/types";
+import type { Locale, FieldConfig, PostalLookupHandler, TypeformTranslations } from "../core/types";
 import { TypeformTheme } from "./theme";
 export interface UploadedFile {
     name: string;
@@ -10,11 +10,13 @@ export interface UploadedFile {
 }
 export type FileUploadHandler = (field: FieldConfig) => Promise<UploadedFile[]>;
 export interface TypeformNativeContextValue {
-    translations?: Record<string, any>;
+    translations: TypeformTranslations;
     lang: Locale;
     theme: TypeformTheme;
     fileUploadHandler?: FileUploadHandler;
+    postalLookup?: PostalLookupHandler;
+    addressCountry?: string;
 }
-export declare const TypeformNativeContext: import("react").Context<TypeformNativeContextValue>;
+export declare const TypeformNativeContext: import("react").Context<TypeformNativeContextValue | null>;
 export declare function useTypeformNative(): TypeformNativeContextValue;
 //# sourceMappingURL=context.d.ts.map

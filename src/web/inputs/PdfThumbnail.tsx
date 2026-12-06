@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useTypeformWeb } from "../context";
 
 export interface PdfThumbnailProps {
   file: {
@@ -11,6 +12,7 @@ export interface PdfThumbnailProps {
 }
 
 export default function PdfThumbnail({ file }: PdfThumbnailProps) {
+  const { pdfjs } = useTypeformWeb();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -20,21 +22,11 @@ export default function PdfThumbnail({ file }: PdfThumbnailProps) {
 
     const renderPdf = async () => {
       try {
-        let pdfjs: any = null;
-        try {
-          pdfjs = await import("pdfjs-dist" as any);
-        } catch {
-          if (typeof window !== "undefined" && (window as any).pdfjsLib) {
-            pdfjs = (window as any).pdfjsLib;
-          }
-        }
-
         if (!pdfjs) {
-          throw new Error("pdfjs-dist not found");
+          throw new Error("PdfThumbnail requires a pdfjs instance provided via Form's pdfjs prop.");
         }
-
-        if (pdfjs.GlobalWorkerOptions && !pdfjs.GlobalWorkerOptions.workerSrc) {
-          pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version || "3.11.174"}/pdf.worker.min.js`;
+        if (!pdfjs.GlobalWorkerOptions?.workerSrc) {
+          throw new Error("PdfThumbnail requires pdfjs.GlobalWorkerOptions.workerSrc to be configured.");
         }
 
         let pdfData: Uint8Array;

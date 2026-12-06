@@ -64,10 +64,10 @@ export default function UploadInput({
   const maxFiles = field.validation?.maxFiles;
   const isAtLimit = maxFiles !== undefined && uploadedFiles.length >= maxFiles;
 
-  const addMoreFilesLabel = t?.addMoreFiles || "Add more files";
-  const dragAndDropLabel = t?.dragAndDropFiles || "Drag and drop files here, or browse";
-  const anyNumberOfFilesLabel = t?.anyNumberOfFiles || "Any file type supported";
-  const maxFilesReachedLabel = t?.maxFilesReached || "Maximum {max} files reached";
+  const addMoreFilesLabel = t.addMoreFiles;
+  const dragAndDropLabel = t.dragAndDropFiles;
+  const anyNumberOfFilesLabel = t.anyNumberOfFiles;
+  const maxFilesReachedLabel = t.maxFilesReached;
 
   return (
     <div className="w-full max-w-md mx-auto space-y-3">
@@ -179,10 +179,10 @@ export default function UploadInput({
             <p className="font-sans text-xs text-theme-primary/40 mt-1">
               {[
                 field.validation?.maxFileSize
-                  ? (t?.maxFileSize || "Max {size}MB").replace("{size}", String(field.validation.maxFileSize))
+                  ? t.maxFileSize.replace("{size}", String(field.validation.maxFileSize))
                   : null,
                 maxFiles !== undefined
-                  ? (t?.filesCount || "{current} of {max} files")
+                  ? t.filesCount
                       .replace("{current}", String(uploadedFiles.length))
                       .replace("{max}", String(maxFiles))
                   : null,

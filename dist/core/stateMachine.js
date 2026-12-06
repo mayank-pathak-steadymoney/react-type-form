@@ -25,10 +25,11 @@ class FormStateMachine {
     onStateChange;
     onComplete;
     constructor(options) {
+        (0, utils_1.assertTranslations)(options.translations);
         this.schema = options.schema;
         this.calculationsRegistry = options.calculationsRegistry || {};
         this.validatorsRegistry = options.validatorsRegistry || {};
-        this.lang = options.lang || "en";
+        this.lang = options.lang;
         this.skipReview = Boolean(options.skipReview);
         this.skipTerms = Boolean(options.skipTerms);
         this.translations = options.translations;
@@ -203,14 +204,14 @@ class FormStateMachine {
         if (this.currentField.type === "numeric") {
             const num = parseFloat(value);
             if (isNaN(num) || num <= 0) {
-                this.errorMsg = "Please enter a valid positive number.";
+                this.errorMsg = this.translations.validation.positiveNumber;
                 return false;
             }
         }
         if (this.currentField.type === "card") {
             const stripped = String(value ?? "").replace(/\s+/g, "");
             if (stripped.length === 0 || !/^\d+$/.test(stripped)) {
-                this.errorMsg = "Please enter a valid card number.";
+                this.errorMsg = this.translations.validation.invalidCardNumber;
                 return false;
             }
         }
@@ -332,7 +333,8 @@ class FormStateMachine {
         this.notifyStateChange();
         return true;
     }
-    submit() {
+    async submit() {
+        this.errorMsg = null;
         this.formStatus = "submitting";
         this.notifyStateChange();
         const cleanAnswers = { ...this.answers };
@@ -343,12 +345,23 @@ class FormStateMachine {
             if (transform)
                 payload = transform(cleanAnswers);
         }
-        setTimeout(() => {
-            this.referenceId = "FTX-" + Math.floor(10000000 + Math.random() * 90000000);
+        try {
+            const outcome = (0, utils_1.normalizeSubmitResult)(await this.onComplete?.(payload));
+            if (!outcome.ok) {
+                this.errorMsg = outcome.error;
+                this.formStatus = this.skipReview ? "editing" : "reviewing";
+                this.notifyStateChange();
+                return;
+            }
+            this.referenceId = outcome.referenceId;
             this.formStatus = "submitted";
-            this.onComplete?.(payload);
             this.notifyStateChange();
-        }, 1200);
+        }
+        catch (error) {
+            this.formStatus = this.skipReview ? "editing" : "reviewing";
+            this.errorMsg = (0, utils_1.extractErrorMessage)(error);
+            this.notifyStateChange();
+        }
     }
     resolveLabel(key, value) {
         if (!this.moduleConfig)

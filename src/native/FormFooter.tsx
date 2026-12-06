@@ -33,16 +33,16 @@ export default function FormFooter({
 }: NativeFormFooterProps) {
   const { theme, translations } = useTypeformNative();
 
-  const cancelLabel = translations?.cancel || "Cancel";
-  const backLabel = translations?.back || "Back";
-  const editingDetailLabel = translations?.editingDetail || "Editing Detail";
-  const questionOfTemplate = translations?.questionOf || "Question {current} of {total}";
-  const completeLabel = translations?.complete || "complete";
-  const uploadLaterLabel = translations?.uploadLater || "Upload Later";
-  const saveAndReturnLabel = translations?.saveAndReturn || "Save & Return";
-  const reviewDetailsLabel = translations?.reviewDetails || "Review Details";
-  const submitLabel = translations?.submit || "Submit";
-  const nextLabel = translations?.next || "Next";
+  const cancelLabel = translations.cancel;
+  const backLabel = translations.back;
+  const editingDetailLabel = translations.editingDetail;
+  const questionOfTemplate = translations.questionOf;
+  const completeLabel = translations.complete;
+  const uploadLaterLabel = translations.uploadLater;
+  const saveAndReturnLabel = translations.saveAndReturn;
+  const reviewDetailsLabel = translations.reviewDetails;
+  const submitLabel = translations.submit;
+  const nextLabel = translations.next;
 
   return (
     <View style={[styles.footer, { borderTopColor: theme.border, backgroundColor: theme.background }]}>

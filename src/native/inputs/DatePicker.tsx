@@ -17,7 +17,7 @@ export default function DatePicker({
   onChange,
   lang,
 }: NativeDatePickerProps) {
-  const { theme } = useTypeformNative();
+  const { theme, translations } = useTypeformNative();
 
   const handleTextChange = (text: string) => {
     let raw = text.replace(/[^\d]/g, "");
@@ -43,7 +43,7 @@ export default function DatePicker({
             borderBottomColor: theme.border,
           },
         ]}
-        placeholder={getLocalizedText(field.placeholder, lang) || "DD/MM/YYYY"}
+        placeholder={getLocalizedText(field.placeholder, lang) || translations.datePlaceholder}
         placeholderTextColor={theme.textMuted}
         value={value ?? ""}
         onChangeText={handleTextChange}

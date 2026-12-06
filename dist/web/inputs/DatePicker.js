@@ -4,18 +4,16 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.default = DatePicker;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const react_1 = require("react");
-function DatePicker({ value, onChange, placeholder = "DD/MM/YYYY", onKeyDown, label = "", lang = "en", }) {
+function DatePicker({ value, onChange, placeholder, onKeyDown, label = "", lang, }) {
     const [isOpen, setIsOpen] = (0, react_1.useState)(false);
     const containerRef = (0, react_1.useRef)(null);
     const inputRef = (0, react_1.useRef)(null);
     const months = (0, react_1.useMemo)(() => {
-        const localeString = lang === "hi" ? "hi-IN" : lang === "mr" ? "mr-IN" : "en-US";
-        const formatter = new Intl.DateTimeFormat(localeString, { month: "long" });
+        const formatter = new Intl.DateTimeFormat(lang, { month: "long" });
         return Array.from({ length: 12 }, (_, i) => formatter.format(new Date(2000, i, 1)));
     }, [lang]);
     const daysOfWeek = (0, react_1.useMemo)(() => {
-        const localeString = lang === "hi" ? "hi-IN" : lang === "mr" ? "mr-IN" : "en-US";
-        const formatter = new Intl.DateTimeFormat(localeString, { weekday: "short" });
+        const formatter = new Intl.DateTimeFormat(lang, { weekday: "short" });
         return Array.from({ length: 7 }, (_, i) => {
             const d = new Date(2000, 0, 2 + i);
             const text = formatter.format(d).replace(/\.$/, "");

@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import type { ModuleConfig, FieldConfig, Locale } from "../core/types";
 import { parseIteratedKey } from "../core/visibility";
-import { getLocalizedText } from "../core/utils";
+import { getLocalizedText, formatDisplayValue } from "../core/utils";
 import { useTypeformNative } from "./context";
 
 export interface NativeReviewScreenProps {
@@ -20,6 +20,7 @@ export interface NativeReviewScreenProps {
   onSubmit: () => void;
   onClose: () => void;
   lang: Locale;
+  error?: string | null;
 }
 
 interface ReviewItem {
@@ -43,45 +44,19 @@ function formatReviewValue(
   field: FieldConfig | undefined,
   answers: Record<string, any>,
   resolveLabel: (key: string, value: any) => string,
-  key: string
+  key: string,
+  lang: Locale
 ): string {
-  if (value === null || value === undefined || value === "") {
-    return "—";
-  }
-
-  if (field?.type === "address") {
-    const lines = typeof value === "string" ? value.split("\n") : [];
-    const formatted = lines.filter((line) => line.trim() !== "").join(", ");
-    return formatted || "—";
-  }
-
-  if (Array.isArray(value)) {
-    if (value.length === 0) return "—";
-    return value
-      .map((f) => (typeof f === "object" && f !== null && "name" in f ? f.name : String(f)))
-      .join(", ");
-  }
-
-  if (field?.display) {
-    switch (field.display.format) {
-      case "currency":
-        return new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: field.display.currencyCode || "INR",
-          minimumFractionDigits: 0,
-        }).format(Number(value) || 0);
-      case "rate":
-        return `1 ${answers.currency || "—"} = ${(
-          Number(value) || 0
-        ).toFixed(4)} INR`;
-      case "number":
-        return Number(value).toLocaleString();
-      case "text":
-        return resolveLabel(key, value);
-    }
-  }
-
-  return resolveLabel(key, value);
+  return formatDisplayValue(
+    value,
+    field?.display,
+    lang,
+    answers,
+    resolveLabel,
+    key,
+    field?.type,
+    { currencyFractionDigits: 0, rateDecimals: 4 }
+  );
 }
 
 export default function ReviewScreen({
@@ -93,6 +68,7 @@ export default function ReviewScreen({
   onSubmit,
   onClose,
   lang,
+  error,
 }: NativeReviewScreenProps) {
   const { theme, translations } = useTypeformNative();
 
@@ -106,7 +82,7 @@ export default function ReviewScreen({
       if (!field) return;
 
       const value = answers[stepKey];
-      const displayValue = formatReviewValue(value, field, answers, resolveLabel, stepKey);
+      const displayValue = formatReviewValue(value, field, answers, resolveLabel, stepKey, lang);
       const isEditable = field.type !== "readonly" && !field.calculation;
 
       let segmentKey: string | null = null;
@@ -173,11 +149,11 @@ export default function ReviewScreen({
     return resultGroups;
   }, [activeSteps, moduleConfig, answers, resolveLabel, lang]);
 
-  const reviewTitle = translations?.reviewYourDetails || "Review Your Details";
-  const reviewSubtitle = translations?.reviewSubtitle || "Please verify your information before submitting";
-  const editLabel = translations?.edit || "Edit";
-  const cancelAndExitLabel = translations?.cancelAndExit || "Cancel & Exit";
-  const confirmAndSubmitLabel = translations?.confirmAndSubmit || "Confirm & Submit Details";
+  const reviewTitle = translations.reviewYourDetails;
+  const reviewSubtitle = translations.reviewSubtitle;
+  const editLabel = translations.edit;
+  const cancelAndExitLabel = translations.cancelAndExit;
+  const confirmAndSubmitLabel = translations.confirmAndSubmit;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -233,6 +209,17 @@ export default function ReviewScreen({
           </View>
         ))}
       </View>
+
+      {error ? (
+        <View
+          style={[
+            styles.errorBanner,
+            { backgroundColor: theme.errorBackground, borderColor: theme.error },
+          ]}
+        >
+          <Text style={[styles.errorText, { color: theme.error }]}>{error}</Text>
+        </View>
+      ) : null}
 
       <View style={styles.actions}>
         <TouchableOpacity
@@ -323,6 +310,19 @@ const styles = StyleSheet.create({
   },
   editButton: {
     fontSize: 12,
+    fontWeight: "600",
+  },
+  errorBanner: {
+    width: "100%",
+    maxWidth: 420,
+    marginTop: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  errorText: {
+    fontSize: 13,
     fontWeight: "600",
   },
   actions: {

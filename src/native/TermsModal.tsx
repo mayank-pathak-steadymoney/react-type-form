@@ -12,6 +12,7 @@ import { useTypeformNative } from "./context";
 export interface NativeTermsModalProps {
   visible: boolean;
   termsText?: string | null;
+  termsError?: string | null;
   onAgree: () => void;
   onCancel: () => void;
 }
@@ -19,16 +20,22 @@ export interface NativeTermsModalProps {
 export default function TermsModal({
   visible,
   termsText,
+  termsError,
   onAgree,
   onCancel,
 }: NativeTermsModalProps) {
   const { theme, translations } = useTypeformNative();
 
-  const termsTitle = translations?.termsAndConditions || "Terms & Conditions";
-  const yourAgreementLabel = translations?.yourAgreement || "Your Agreement";
-  const loadingTermsLabel = translations?.loadingTerms || "Loading terms...";
-  const agreeLabel = translations?.agree || "I Agree & Continue";
-  const cancelLabel = translations?.cancel || "Cancel";
+  if (!visible) return null;
+
+  const termsTitle = translations.termsAndConditions;
+  const yourAgreementLabel = translations.yourAgreement;
+  const agreeLabel = translations.agree;
+  const cancelLabel = translations.cancel;
+  const hasTerms = Boolean(termsText && termsText.trim());
+  if (termsText === undefined && !(termsError && termsError.trim())) {
+    throw new Error("TermsModal requires either termsText or termsError when skipTerms is false.");
+  }
 
   return (
     <Modal
@@ -56,15 +63,19 @@ export default function TermsModal({
               style={[styles.termsBox, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}
               contentContainerStyle={styles.termsContent}
             >
-              <Text style={[styles.termsText, { color: theme.textSecondary }]}>
-                {termsText || loadingTermsLabel}
+              <Text style={[styles.termsText, { color: hasTerms ? theme.textSecondary : theme.error }]}>
+                {hasTerms ? termsText : termsError}
               </Text>
             </ScrollView>
           </View>
 
           <View style={[styles.footer, { borderTopColor: theme.border }]}>
             <TouchableOpacity
-              style={[styles.agreeButton, { backgroundColor: theme.primary }]}
+              style={[
+                styles.agreeButton,
+                { backgroundColor: theme.primary, opacity: hasTerms ? 1 : 0.4 },
+              ]}
+              disabled={!hasTerms}
               onPress={onAgree}
             >
               <Text style={styles.agreeButtonText}>{agreeLabel}</Text>

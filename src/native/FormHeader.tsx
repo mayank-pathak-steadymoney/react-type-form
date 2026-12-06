@@ -15,7 +15,7 @@ export default function FormHeader({
   logo,
   title,
 }: NativeFormHeaderProps) {
-  const { theme } = useTypeformNative();
+  const { theme, translations } = useTypeformNative();
 
   return (
     <View style={[styles.header, { borderBottomColor: theme.border, backgroundColor: theme.background }]}>
@@ -39,7 +39,7 @@ export default function FormHeader({
             numberOfLines={1}
             ellipsizeMode="tail"
           >
-            {title || "Form"}
+            {title ?? translations.formTitle}
           </Text>
         )}
 

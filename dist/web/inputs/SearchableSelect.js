@@ -69,7 +69,7 @@ function SearchableSelect({ options, value, onChange, placeholder, autoFocus, la
             }
         }
     }, [highlightedIndex, isOpen]);
-    const typeToSearchLabel = t?.typeToSearch || "Type to search...";
+    const typeToSearchLabel = t.typeToSearch;
     return ((0, jsx_runtime_1.jsxs)("div", { className: "relative w-full max-w-lg mx-auto text-left", children: [(0, jsx_runtime_1.jsxs)("div", { className: "relative", children: [(0, jsx_runtime_1.jsx)("input", { ref: inputRef, type: "text", className: "w-full bg-transparent border-b-2 border-theme-primary/20 text-theme-primary focus:border-primary focus:outline-none text-2xl md:text-3xl py-2 px-2 text-center tracking-wide font-sans placeholder-primary/30", placeholder: placeholder || typeToSearchLabel, value: isOpen ? search : selectedLabel || search, onFocus: () => {
                             setIsOpen(true);
                             setSearch("");
