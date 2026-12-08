@@ -80,13 +80,13 @@ export default function DatePicker({
   }, [parsedDate]);
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    function handleClickOutside(event: PointerEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
+    return () => document.removeEventListener("pointerdown", handleClickOutside);
   }, []);
 
   const years = useMemo(() => {
@@ -167,16 +167,30 @@ export default function DatePicker({
         <input
           ref={inputRef}
           type="text"
+          inputMode="numeric"
           placeholder={placeholder}
           value={value}
           onChange={handleInputChange}
           onKeyDown={onKeyDown}
-          onFocus={() => setIsOpen(true)}
+          onFocus={() => {
+            setIsOpen(
+              typeof window !== "undefined" &&
+                window.matchMedia("(min-width: 768px) and (pointer: fine)").matches
+            );
+          }}
           className="w-full bg-transparent text-theme-primary focus:outline-none text-2xl md:text-3xl py-2 pr-10 text-center font-sans tracking-wide"
         />
         <button
           type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
+          onClick={() => {
+            setIsOpen((prev) => {
+              const next = !prev;
+              if (next) {
+                inputRef.current?.blur();
+              }
+              return next;
+            });
+          }}
           className="absolute right-2 text-theme-primary/50 hover:text-primary transition-colors focus:outline-none"
         >
           <svg
@@ -197,7 +211,7 @@ export default function DatePicker({
       </div>
 
       {isOpen && (
-        <div className="absolute left-1/2 -translate-x-1/2 mt-3 w-[320px] bg-theme-primary/[0.03] border border-primary/30 rounded-2xl p-4 shadow-[0_12px_40px_rgba(0,0,0,0.8)] backdrop-blur-xl z-50 animate-slide-up-fade">
+        <div className="relative md:absolute left-1/2 -translate-x-1/2 mt-3 w-[320px] max-w-[calc(100vw-2rem)] bg-background border border-primary/30 rounded-2xl p-4 shadow-xl z-50 animate-slide-up-fade">
           <div className="flex items-center justify-between mb-4">
             <button
               type="button"

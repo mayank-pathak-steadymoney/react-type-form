@@ -52,7 +52,7 @@ export default function FormFooter({
   return (
     <footer
       style={footerStyle}
-      className="fixed bottom-0 left-0 right-0 md:relative md:bottom-auto px-6 py-4 md:px-10 border-t border-primary-light/10 bg-background md:bg-background/90 backdrop-blur-md flex items-center justify-between z-40 select-none transition-all duration-100"
+      className="relative shrink-0 px-6 py-4 md:px-10 border-t border-primary-light/10 bg-background md:bg-background/90 backdrop-blur-md flex items-center justify-between z-40 select-none transition-all duration-100"
     >
       {/* ── Back / Cancel Button ───────────────────────────────────────── */}
       <div className="flex-1 flex justify-start">

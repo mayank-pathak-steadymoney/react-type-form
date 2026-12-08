@@ -27,6 +27,7 @@ export interface WebFormProps extends FormEngineProps {
   onLoginRequired?: (moduleKey?: string) => void;
   logo?: React.ReactNode;
   pdfjs?: any;
+  hideCloseButton?: boolean;
 }
 
 export default function Form({
@@ -54,6 +55,7 @@ export default function Form({
   pdfjs,
   postalLookup,
   addressCountry,
+  hideCloseButton = false,
 }: WebFormProps) {
   assertTranslations(translations);
   const schema = useSchema(rawSchema, requestedFields);
@@ -78,7 +80,7 @@ export default function Form({
   const dialogRef = useRef<HTMLDialogElement>(null);
   useFormDialog(dialogRef, wizard.activeModule, wizard.setActiveModule);
 
-  const { footerStyle } = useKeyboardOffset(wizard.activeModule);
+  const { footerStyle, viewportStyle } = useKeyboardOffset(wizard.activeModule);
 
   const contextValue = {
     translations,
@@ -100,7 +102,10 @@ export default function Form({
       <FormDialogAnimations />
 
       {wizard.activeModule && wizard.moduleConfig && (
-        <div className="relative w-full h-full flex flex-col justify-between font-serif bg-transparent">
+        <div
+          style={viewportStyle}
+          className="relative w-full h-full flex flex-col justify-between font-serif bg-transparent"
+        >
           {contextBanner}
 
           <FormHeader
@@ -108,9 +113,10 @@ export default function Form({
             onClose={() => wizard.setActiveModule(null)}
             logo={logo}
             title={getLocalizedText(wizard.moduleConfig?.title || schema.title, lang)}
+            hideCloseButton={hideCloseButton}
           />
 
-          <div className="flex-1 overflow-y-auto flex items-start md:items-center justify-center px-4 pt-6 pb-24 md:py-8 md:p-12 z-35">
+          <div className="flex-1 min-h-0 overflow-y-auto flex items-start md:items-center justify-center px-4 py-6 md:py-8 md:p-12">
             <div className="w-full max-w-[720px] mx-auto pt-2 md:pt-0">
               {wizard.formStatus === "editing" &&
                 wizard.currentField &&

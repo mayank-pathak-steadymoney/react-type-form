@@ -48,9 +48,16 @@ function useFormDialog(dialogRef, activeModule, setActiveModule) {
                 setActiveModule(null);
         };
         dialog.addEventListener("click", handleBackdropClick);
+        const handleDialogScroll = () => {
+            if (dialog.scrollTop !== 0) {
+                dialog.scrollTop = 0;
+            }
+        };
+        dialog.addEventListener("scroll", handleDialogScroll);
         return () => {
             dialog.removeEventListener("close", handleClose);
             dialog.removeEventListener("click", handleBackdropClick);
+            dialog.removeEventListener("scroll", handleDialogScroll);
         };
     }, [activeModule]);
 }
