@@ -1,8 +1,9 @@
 import type { ModuleConfig, CalculationFunction } from "./types";
+import { filterVisibleAnswers } from "./visibility";
 
 /**
  * Multi-pass (3-pass) resolution of calculated field values.
- * Handles dependency chains without infinite loops.
+ * Handles dependency chains without infinite loops while ignoring currently hidden inputs.
  */
 export function resolveCalculatedValues(
   moduleConfig: ModuleConfig | null | undefined,
@@ -11,7 +12,7 @@ export function resolveCalculatedValues(
 ): Record<string, any> {
   if (!moduleConfig) return {};
   const computed: Record<string, any> = {};
-  const allValues = { ...userAnswers };
+  const allValues = filterVisibleAnswers(moduleConfig, userAnswers);
 
   for (let pass = 0; pass < 3; pass++) {
     for (const [key, field] of Object.entries(moduleConfig.fields)) {

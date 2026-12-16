@@ -9,6 +9,9 @@ export interface NativeNumericInputProps {
   value: any;
   answers: Record<string, any>;
   onChange: (value: any) => void;
+  onSubmitEditing?: () => void;
+  returnKeyType?: "done" | "next" | "go" | "search" | "send";
+  autoFocus?: boolean;
   lang: Locale;
 }
 
@@ -17,9 +20,22 @@ export default function NumericInput({
   value,
   answers,
   onChange,
+  onSubmitEditing,
+  returnKeyType = "next",
+  autoFocus = true,
   lang,
 }: NativeNumericInputProps) {
   const { theme, translations } = useTypeformNative();
+
+  const prefixRaw = field.display?.prefixField
+    ? answers?.[field.display.prefixField]
+    : field.display?.prefix
+      ? getLocalizedText(field.display.prefix, lang)
+      : field.display?.currencyCode;
+  const prefixText =
+    prefixRaw !== undefined && prefixRaw !== null && String(prefixRaw).trim() !== ""
+      ? String(prefixRaw)
+      : "";
 
   return (
     <View
@@ -30,9 +46,9 @@ export default function NumericInput({
         },
       ]}
     >
-      {answers.currency ? (
+      {prefixText ? (
         <Text style={[styles.currencyPrefix, { color: theme.primaryLight }]}>
-          {answers.currency}
+          {prefixText}
         </Text>
       ) : null}
       <RNTextInput
@@ -41,6 +57,9 @@ export default function NumericInput({
         placeholderTextColor={theme.textMuted}
         value={value !== undefined && value !== null ? String(value) : ""}
         onChangeText={onChange}
+        onSubmitEditing={onSubmitEditing}
+        returnKeyType={returnKeyType}
+        autoFocus={autoFocus}
         keyboardType="numeric"
         textAlign="center"
       />

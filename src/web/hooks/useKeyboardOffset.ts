@@ -17,13 +17,29 @@ export function useKeyboardOffset(activeModule: string | null) {
     const vv = window.visualViewport;
     const handleViewportChange = () => {
       if (window.innerWidth >= 768) {
-        setViewport(null);
+        setViewport((prev) => (prev === null ? prev : null));
         return;
       }
-      setViewport({
-        height: vv.height,
-        offsetTop: vv.offsetTop,
-        keyboardOffset: Math.max(0, window.innerHeight - vv.height - vv.offsetTop),
+      const nextHeight = vv.height;
+      const nextOffsetTop = vv.offsetTop;
+      const nextKeyboardOffset = Math.max(
+        0,
+        window.innerHeight - nextHeight - nextOffsetTop
+      );
+      setViewport((prev) => {
+        if (
+          prev &&
+          prev.height === nextHeight &&
+          prev.offsetTop === nextOffsetTop &&
+          prev.keyboardOffset === nextKeyboardOffset
+        ) {
+          return prev;
+        }
+        return {
+          height: nextHeight,
+          offsetTop: nextOffsetTop,
+          keyboardOffset: nextKeyboardOffset,
+        };
       });
     };
 

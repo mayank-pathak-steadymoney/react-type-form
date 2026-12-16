@@ -4,7 +4,7 @@ exports.default = FormHeader;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const react_native_1 = require("react-native");
 const context_1 = require("./context");
-function FormHeader({ progressPercent, onClose, logo, title, }) {
+function FormHeader({ progressPercent, onClose, logo, title, hideCloseButton = false, }) {
     const { theme, translations } = (0, context_1.useTypeformNative)();
     return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.header, { borderBottomColor: theme.border, backgroundColor: theme.background }], children: [(0, jsx_runtime_1.jsx)(react_native_1.View, { style: [
                     styles.progressBar,
@@ -12,7 +12,7 @@ function FormHeader({ progressPercent, onClose, logo, title, }) {
                         width: `${progressPercent}%`,
                         backgroundColor: theme.primary,
                     },
-                ] }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.headerContent, children: [logo ? (logo) : ((0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.logoText, { color: theme.text }], numberOfLines: 1, ellipsizeMode: "tail", children: title ?? translations.formTitle })), (0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { onPress: onClose, style: [styles.closeButton, { backgroundColor: theme.cardBackground, borderColor: theme.border }], accessibilityLabel: "Close form", children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.closeIcon, { color: theme.textSecondary }], children: "\u2715" }) })] })] }));
+                ] }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.headerContent, children: [logo ? (logo) : ((0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.logoText, { color: theme.text }], numberOfLines: 1, ellipsizeMode: "tail", children: title ?? translations.formTitle })), !hideCloseButton ? ((0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { onPress: onClose, style: [styles.closeButton, { backgroundColor: theme.cardBackground, borderColor: theme.border }], accessibilityLabel: "Close form", children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.closeIcon, { color: theme.textSecondary }], children: "\u2715" }) })) : null] })] }));
 }
 const styles = react_native_1.StyleSheet.create({
     header: {

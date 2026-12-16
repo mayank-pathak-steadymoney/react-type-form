@@ -3,21 +3,23 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.useFormDialog = useFormDialog;
 const react_1 = require("react");
-function useFormDialog(dialogRef, activeModule, setActiveModule) {
+function useFormDialog(dialogRef, isOpen, onDismiss, onEscapeCancel) {
     (0, react_1.useEffect)(() => {
         const dialog = dialogRef.current;
         if (!dialog)
             return;
-        if (activeModule) {
-            dialog.showModal();
+        if (isOpen) {
+            if (!dialog.open) {
+                dialog.showModal();
+            }
             dialog.scrollTop = 0;
         }
-        else {
+        else if (dialog.open) {
             dialog.close();
         }
-    }, [activeModule]);
+    }, [dialogRef, isOpen]);
     (0, react_1.useEffect)(() => {
-        if (activeModule) {
+        if (isOpen) {
             document.body.style.overflow = "hidden";
         }
         else {
@@ -26,14 +28,20 @@ function useFormDialog(dialogRef, activeModule, setActiveModule) {
         return () => {
             document.body.style.overflow = "";
         };
-    }, [activeModule]);
+    }, [isOpen]);
     (0, react_1.useEffect)(() => {
         const dialog = dialogRef.current;
         if (!dialog)
             return;
+        const handleCancel = (event) => {
+            if (onEscapeCancel && onEscapeCancel()) {
+                event.preventDefault();
+            }
+        };
+        dialog.addEventListener("cancel", handleCancel);
         const handleClose = () => {
-            if (activeModule)
-                setActiveModule(null);
+            if (isOpen)
+                onDismiss(null);
         };
         dialog.addEventListener("close", handleClose);
         const handleBackdropClick = (event) => {
@@ -45,7 +53,7 @@ function useFormDialog(dialogRef, activeModule, setActiveModule) {
                 rect.left <= event.clientX &&
                 event.clientX <= rect.left + rect.width;
             if (!isInside)
-                setActiveModule(null);
+                onDismiss(null);
         };
         dialog.addEventListener("click", handleBackdropClick);
         const handleDialogScroll = () => {
@@ -55,10 +63,11 @@ function useFormDialog(dialogRef, activeModule, setActiveModule) {
         };
         dialog.addEventListener("scroll", handleDialogScroll);
         return () => {
+            dialog.removeEventListener("cancel", handleCancel);
             dialog.removeEventListener("close", handleClose);
             dialog.removeEventListener("click", handleBackdropClick);
             dialog.removeEventListener("scroll", handleDialogScroll);
         };
-    }, [activeModule]);
+    }, [dialogRef, isOpen, onDismiss, onEscapeCancel]);
 }
 //# sourceMappingURL=useFormDialog.js.map

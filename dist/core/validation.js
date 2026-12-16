@@ -2,7 +2,9 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.luhn = luhn;
 exports.validateField = validateField;
+exports.validateModuleStep = validateModuleStep;
 const utils_1 = require("./utils");
+const visibility_1 = require("./visibility");
 // ─── Luhn Algorithm (ISO/IEC 7812) ──────────────────────────────────────────
 /**
  * Validates a card number using the Luhn checksum algorithm.
@@ -29,6 +31,22 @@ function luhn(raw) {
     }
     return sum % 10 === 0;
 }
+function isValidCalendarDate(raw) {
+    const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+    const match = dateRegex.exec(raw.trim());
+    if (!match)
+        return false;
+    const day = parseInt(match[1], 10);
+    const month = parseInt(match[2], 10);
+    const year = parseInt(match[3], 10);
+    if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900 || year > 2100) {
+        return false;
+    }
+    const date = new Date(year, month - 1, day);
+    return (date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day);
+}
 // ─── Generic Validation Engine ──────────────────────────────────────────────
 /**
  * Validate a field value against its ValidationConfig.
@@ -45,30 +63,27 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang, 
         return msg;
     };
     if (!config) {
-        if (fieldType === "card") {
-            if (value === null || value === undefined || String(value).trim() === "") {
-                return null;
+        if (value === null || value === undefined || String(value).trim() === "") {
+            return null;
+        }
+        if (fieldType === "numeric") {
+            const trimmed = String(value).trim();
+            const num = Number(trimmed);
+            if (trimmed === "" || !Number.isFinite(num) || num <= 0) {
+                return getMsg("positiveNumber");
             }
-            if (!luhn(String(value))) {
+        }
+        if (fieldType === "card") {
+            const stripped = String(value).replace(/[\s-]/g, "");
+            if (!/^\d+$/.test(stripped)) {
+                return getMsg("invalidCardNumber");
+            }
+            if (!luhn(stripped)) {
                 return getMsg("luhn");
             }
         }
-        if (fieldType === "date") {
-            if (value === null || value === undefined || String(value).trim() === "") {
-                return null;
-            }
-            const valStr = String(value).trim();
-            const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
-            const match = dateRegex.exec(valStr);
-            if (!match) {
-                return getMsg("invalidDate");
-            }
-            const day = parseInt(match[1], 10);
-            const month = parseInt(match[2], 10);
-            const year = parseInt(match[3], 10);
-            if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900 || year > 2100) {
-                return getMsg("invalidDate");
-            }
+        if (fieldType === "date" && !isValidCalendarDate(String(value))) {
+            return getMsg("invalidDate");
         }
         return null;
     }
@@ -77,7 +92,10 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang, 
         const isEmpty = value === null ||
             value === undefined ||
             (Array.isArray(value) && value.length === 0) ||
-            (typeof value === "string" && value.trim() === "");
+            (typeof value === "string" && value.trim() === "") ||
+            (fieldType === "address" &&
+                typeof value === "string" &&
+                !value.split("\n").slice(0, 6).some((line) => line.trim() !== ""));
         if (isEmpty) {
             return config.message?.required
                 ? (0, utils_1.getLocalizedText)(config.message.required, lang)
@@ -85,13 +103,27 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang, 
         }
     }
     // Skip further checks if value is empty and not required
-    if (value === null || value === undefined || String(value).trim() === "") {
+    if (value === null ||
+        value === undefined ||
+        (Array.isArray(value) && value.length === 0) ||
+        String(value).trim() === "" ||
+        (fieldType === "address" &&
+            typeof value === "string" &&
+            !value.split("\n").slice(0, 6).some((line) => line.trim() !== ""))) {
         return null;
+    }
+    // ── Numeric (built-in strict number check) ─────────────────────────────
+    if (fieldType === "numeric") {
+        const trimmed = String(value).trim();
+        const num = Number(trimmed);
+        if (trimmed === "" || !Number.isFinite(num) || (config.min === undefined && num <= 0)) {
+            return getMsg("positiveNumber");
+        }
     }
     // ── Min (numeric) ──────────────────────────────────────────────────────
     if (config.min !== undefined) {
-        const num = parseFloat(value);
-        if (isNaN(num) || num < config.min) {
+        const num = Number(String(value).trim());
+        if (!Number.isFinite(num) || num < config.min) {
             return config.message?.min
                 ? (0, utils_1.getLocalizedText)(config.message.min, lang)
                 : getMsg("min", { min: String(config.min) });
@@ -99,8 +131,8 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang, 
     }
     // ── Max (numeric) ──────────────────────────────────────────────────────
     if (config.max !== undefined) {
-        const num = parseFloat(value);
-        if (isNaN(num) || num > config.max) {
+        const num = Number(String(value).trim());
+        if (!Number.isFinite(num) || num > config.max) {
             return config.message?.max
                 ? (0, utils_1.getLocalizedText)(config.message.max, lang)
                 : getMsg("max", { max: String(config.max) });
@@ -126,7 +158,13 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang, 
     }
     // ── Pattern (regex) ────────────────────────────────────────────────────
     if (config.pattern) {
-        const regex = new RegExp(config.pattern);
+        let regex;
+        try {
+            regex = new RegExp(config.pattern);
+        }
+        catch {
+            throw new Error(`Invalid validation regex pattern: ${config.pattern}`);
+        }
         if (!regex.test(String(value))) {
             return config.message?.pattern
                 ? (0, utils_1.getLocalizedText)(config.message.pattern, lang)
@@ -134,27 +172,17 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang, 
         }
     }
     // ── Date (built-in for "date" type fields) ─────────────────────────────
-    if (fieldType === "date") {
-        const valStr = String(value).trim();
-        const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
-        const match = dateRegex.exec(valStr);
-        if (!match) {
-            return config.message?.pattern
-                ? (0, utils_1.getLocalizedText)(config.message.pattern, lang)
-                : getMsg("invalidDate");
-        }
-        const day = parseInt(match[1], 10);
-        const month = parseInt(match[2], 10);
-        const year = parseInt(match[3], 10);
-        if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900 || year > 2100) {
-            return config.message?.pattern
-                ? (0, utils_1.getLocalizedText)(config.message.pattern, lang)
-                : getMsg("invalidDate");
-        }
+    if (fieldType === "date" && !isValidCalendarDate(String(value))) {
+        const customMsg = config.message?.invalidDate ?? config.message?.pattern;
+        return customMsg ? (0, utils_1.getLocalizedText)(customMsg, lang) : getMsg("invalidDate");
     }
     // ── Card / Luhn (built-in for "card" type fields) ─────────────────────
     if (fieldType === "card") {
-        if (!luhn(String(value))) {
+        const stripped = String(value).replace(/[\s-]/g, "");
+        if (!/^\d+$/.test(stripped)) {
+            return getMsg("invalidCardNumber");
+        }
+        if (!luhn(stripped)) {
             return config.message?.luhn
                 ? (0, utils_1.getLocalizedText)(config.message.luhn, lang)
                 : getMsg("luhn");
@@ -193,5 +221,23 @@ function validateField(config, value, validatorsRegistry = {}, fieldType, lang, 
         }
     }
     return null;
+}
+/**
+ * Validate a step inside a module, applying repeatable-segment `optionalForSubsequentIterations`.
+ */
+function validateModuleStep(params) {
+    const { moduleConfig, stepKey, field, value, validatorsRegistry = {}, lang, translations, } = params;
+    const { baseKey, iteration } = (0, visibility_1.parseIteratedKey)(stepKey);
+    let validationConfig = field.validation;
+    if (iteration > 0 && moduleConfig?.repeatableSegments) {
+        for (const seg of Object.values(moduleConfig.repeatableSegments)) {
+            if (seg.steps.includes(baseKey) &&
+                seg.optionalForSubsequentIterations?.includes(baseKey)) {
+                validationConfig = { ...validationConfig, required: false };
+                break;
+            }
+        }
+    }
+    return validateField(validationConfig, value, validatorsRegistry, field.type, lang, translations);
 }
 //# sourceMappingURL=validation.js.map

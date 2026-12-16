@@ -3,6 +3,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.resolveOptions = resolveOptions;
 exports.getLocalizedText = getLocalizedText;
 exports.createLocaleLabel = createLocaleLabel;
+exports.normalizeFieldValue = normalizeFieldValue;
+exports.normalizeAnswersForModule = normalizeAnswersForModule;
+exports.detectCardNetwork = detectCardNetwork;
+exports.sanitizeHelpUrl = sanitizeHelpUrl;
 exports.normalizeSubmitResult = normalizeSubmitResult;
 exports.extractErrorMessage = extractErrorMessage;
 exports.assertTranslations = assertTranslations;
@@ -36,7 +40,7 @@ function getLocalizedText(value, lang = "en") {
     return String(value);
 }
 /**
- * Helper to generate a complete LocaleLable object for configured locales.
+ * Helper to generate a complete LocaleLabel object for configured locales.
  */
 function createLocaleLabel(enValue = "", locales = ["en"], existing) {
     const result = {};
@@ -49,6 +53,86 @@ function createLocaleLabel(enValue = "", locales = ["en"], existing) {
         }
     }
     return result;
+}
+/**
+ * Normalize a single field value (e.g. uppercasing fields with `autoCapitalize: "characters"`).
+ */
+function normalizeFieldValue(field, value) {
+    if (field?.autoCapitalize === "characters" && typeof value === "string") {
+        return value.toUpperCase();
+    }
+    return value;
+}
+/**
+ * Normalize all answers for a given module (preserving object identity when unchanged).
+ */
+function normalizeAnswersForModule(schema, moduleKey, answers) {
+    const mod = moduleKey ? schema.modules[moduleKey] : null;
+    if (!mod)
+        return answers;
+    let changed = false;
+    const next = { ...answers };
+    for (const [stepKey, val] of Object.entries(answers)) {
+        const match = stepKey.match(/^(.+)__iter_(\d+)$/);
+        const baseKey = match ? match[1] : stepKey;
+        const field = mod.fields[baseKey];
+        const normalized = normalizeFieldValue(field, val);
+        if (normalized !== val) {
+            next[stepKey] = normalized;
+            changed = true;
+        }
+    }
+    return changed ? next : answers;
+}
+/**
+ * Detect card network metadata from a card number string.
+ */
+function detectCardNetwork(value) {
+    const d = value.replace(/[\s-]/g, "");
+    if (d.length === 0)
+        return null;
+    const n2 = parseInt(d.slice(0, 2), 10);
+    const n3 = parseInt(d.slice(0, 3), 10);
+    const n4 = parseInt(d.slice(0, 4), 10);
+    const n6 = parseInt(d.slice(0, 6), 10);
+    if (n2 === 34 || n2 === 37)
+        return { name: "Amex", icon: "AMEX" };
+    if (d[0] === "4")
+        return { name: "Visa", icon: "VISA" };
+    if ((n2 >= 51 && n2 <= 55) || (n4 >= 2221 && n4 <= 2720)) {
+        return { name: "Mastercard", icon: "MC" };
+    }
+    if (n4 === 6521 || n4 === 6522 || (n2 === 60 && n4 !== 6011) || n2 === 81 || n2 === 82 || d.startsWith("508")) {
+        return { name: "RuPay", icon: "RUPAY" };
+    }
+    if (n4 === 6011 || n2 === 65 || n2 === 64 || (n6 >= 622126 && n6 <= 622925)) {
+        return { name: "Discover", icon: "DISC" };
+    }
+    if (n2 === 36 || n2 === 38 || (n3 >= 300 && n3 <= 305)) {
+        return { name: "Diners Club", icon: "DC" };
+    }
+    return null;
+}
+/**
+ * Validate external/relative help URLs before rendering links or launching URLs.
+ */
+function sanitizeHelpUrl(url) {
+    const trimmed = url.trim();
+    if (!trimmed)
+        return null;
+    if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+        return trimmed;
+    }
+    try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return trimmed;
+        }
+    }
+    catch {
+        return null;
+    }
+    return null;
 }
 /**
  * Normalize the value returned by an `onComplete` submission handler into a
@@ -78,21 +162,34 @@ function normalizeSubmitResult(result) {
     return { ok: true, referenceId: "", error: null };
 }
 /**
- * Extract an actionable error message from a thrown submission error.
- * Throws explicitly if the error has no message.
+ * Extract an actionable error message from a thrown or rejected submission error.
+ * Never throws so callers inside async `catch` blocks always receive a safe string.
  */
-function extractErrorMessage(error) {
-    if (error instanceof Error) {
-        const msg = error.message.trim();
-        if (msg)
-            return msg;
-        if (error.name)
-            return error.name;
+function extractErrorMessage(error, fallbackMessage = "Submission failed. Please try again.") {
+    try {
+        if (error instanceof Error) {
+            const msg = error.message.trim();
+            if (msg)
+                return msg;
+            if (error.name)
+                return error.name;
+        }
+        if (typeof error === "string" && error.trim()) {
+            return error.trim();
+        }
+        if (error &&
+            typeof error === "object" &&
+            "message" in error &&
+            typeof error.message === "string") {
+            const msg = error.message.trim();
+            if (msg)
+                return msg;
+        }
     }
-    if (typeof error === "string" && error.trim()) {
-        return error.trim();
+    catch {
+        return fallbackMessage;
     }
-    throw new Error("onComplete rejected without an error message.");
+    return fallbackMessage;
 }
 const REQUIRED_TRANSLATION_KEYS = [
     "formTitle",
@@ -226,7 +323,7 @@ function formatDisplayValue(value, display, lang, answers = {}, resolveLabel, ke
                 }
                 const num = Number(value);
                 if (!Number.isFinite(num)) {
-                    throw new Error(`Invalid numeric value for currency display: ${String(value)}`);
+                    return String(value);
                 }
                 return new Intl.NumberFormat(display.numberLocale ?? lang, {
                     style: "currency",
@@ -235,25 +332,38 @@ function formatDisplayValue(value, display, lang, answers = {}, resolveLabel, ke
                 }).format(num);
             }
             case "rate": {
-                const base = answers.currency;
+                const base = display.baseCurrencyCode ??
+                    (display.baseCurrencyField ? answers[display.baseCurrencyField] : undefined);
                 const quote = display.quoteCurrencyCode ?? display.currencyCode;
-                if (!base || !quote) {
-                    throw new Error('DisplayConfig with format "rate" requires answers.currency and quoteCurrencyCode (or currencyCode).');
+                if (!quote) {
+                    throw new Error('DisplayConfig with format "rate" requires quoteCurrencyCode (or currencyCode).');
+                }
+                if (!base) {
+                    return "—";
                 }
                 const num = Number(value);
                 if (!Number.isFinite(num)) {
-                    throw new Error(`Invalid numeric value for rate display: ${String(value)}`);
+                    return String(value);
                 }
                 return `1 ${base} = ${num.toFixed(options.rateDecimals ?? 4)} ${quote}`;
             }
             case "number": {
                 const num = Number(value);
+                const prefixRaw = display.prefixField
+                    ? answers[display.prefixField]
+                    : display.prefix
+                        ? getLocalizedText(display.prefix, lang)
+                        : undefined;
+                const prefixStr = prefixRaw !== undefined && prefixRaw !== null && String(prefixRaw).trim() !== ""
+                    ? String(prefixRaw).trim()
+                    : "";
                 if (!Number.isFinite(num)) {
-                    throw new Error(`Invalid numeric value for number display: ${String(value)}`);
+                    return String(value);
                 }
-                return num.toLocaleString(display.numberLocale ?? lang, options.numberFractionDigits !== undefined
+                const formattedNum = num.toLocaleString(display.numberLocale ?? lang, options.numberFractionDigits !== undefined
                     ? { minimumFractionDigits: options.numberFractionDigits }
                     : undefined);
+                return prefixStr ? `${prefixStr} ${formattedNum}` : formattedNum;
             }
             case "text":
                 return resolveLabel ? resolveLabel(key, value) : String(value);

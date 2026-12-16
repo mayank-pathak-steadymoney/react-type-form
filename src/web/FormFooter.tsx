@@ -13,6 +13,7 @@ export interface FormFooterProps {
   currentFieldType?: string;
   nonDeferredStepsLength: number;
   activeStepsLength: number;
+  skipReview?: boolean;
   onBack: () => void;
   onCancelEdit: () => void;
   onUploadLater: () => void;
@@ -30,6 +31,7 @@ export default function FormFooter({
   currentFieldType,
   nonDeferredStepsLength,
   activeStepsLength,
+  skipReview = false,
   onBack,
   onCancelEdit,
   onUploadLater,
@@ -47,6 +49,7 @@ export default function FormFooter({
   const orPressLabel = t.orPress;
   const saveAndReturnLabel = t.saveAndReturn;
   const reviewDetailsLabel = t.reviewDetails;
+  const submitLabel = t.submit;
   const nextLabel = t.next;
 
   return (
@@ -99,15 +102,17 @@ export default function FormFooter({
 
       {/* ── Next / Save / Upload Later ─────────────────────────────────── */}
       <div className="flex-1 flex justify-end items-center gap-3">
-        {currentFieldType === "upload" && currentStepIndex < nonDeferredStepsLength && (
-          <button
-            type="button"
-            onClick={onUploadLater}
-            className="h-11 px-4 rounded-xl border border-primary/30 bg-primary/5 text-primary-light hover:bg-primary/10 transition-all duration-300 font-sans text-xs sm:text-sm font-medium hover:scale-[1.02] active:scale-[0.98]"
-          >
-            {uploadLaterLabel}
-          </button>
-        )}
+        {currentFieldType === "upload" &&
+          currentStepIndex < nonDeferredStepsLength &&
+          currentStepIndex < activeStepsLength - 1 && (
+            <button
+              type="button"
+              onClick={onUploadLater}
+              className="h-11 px-4 rounded-xl border border-primary/30 bg-primary/5 text-primary-light hover:bg-primary/10 transition-all duration-300 font-sans text-xs sm:text-sm font-medium hover:scale-[1.02] active:scale-[0.98]"
+            >
+              {uploadLaterLabel}
+            </button>
+          )}
 
         <span className="hidden md:inline font-sans text-xs text-theme-primary/40">
           {orPressLabel}{" "}
@@ -131,7 +136,9 @@ export default function FormFooter({
             className="h-11 px-5 sm:px-6 rounded-xl bg-gradient-to-r from-primary to-primary-light text-background font-sans font-bold text-xs sm:text-sm shadow-[0_0_15px_rgba(var(--primary-rgb),0.15)] hover:shadow-[0_0_25px_rgba(var(--primary-rgb),0.35)] transition-all duration-300 flex items-center gap-1 hover:scale-[1.02]"
           >
             {currentStepIndex === activeStepsLength - 1
-              ? reviewDetailsLabel
+              ? skipReview
+                ? submitLabel
+                : reviewDetailsLabel
               : `${nextLabel} →`}
           </button>
         )}

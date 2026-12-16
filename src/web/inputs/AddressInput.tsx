@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import type { FieldConfig, Locale } from "../../core/types";
 import { useTypeformWeb } from "../context";
 
@@ -70,8 +70,32 @@ export default function AddressInput({
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isReadOnlyFields, setIsReadOnlyFields] = useState(false);
+  const lastEmittedRef = useRef<string | null>(null);
+  const latestFieldsRef = useRef({
+    flat: initialData.flat,
+    street: initialData.street,
+    locality: initialData.locality,
+    landmark: initialData.landmark,
+    city: initialData.city,
+    pin: initialData.pin,
+    state: initialData.state,
+    country: initialData.country,
+  });
+
+  latestFieldsRef.current = {
+    flat,
+    street,
+    locality,
+    landmark,
+    city,
+    pin,
+    state,
+    country,
+  };
 
   useEffect(() => {
+    if (value === lastEmittedRef.current) return;
+    lastEmittedRef.current = null;
     setFlat(initialData.flat);
     setStreet(initialData.street);
     setLocality(initialData.locality);
@@ -80,7 +104,8 @@ export default function AddressInput({
     setPin(initialData.pin);
     setState(initialData.state);
     setCountry(initialData.country);
-  }, [initialData]);
+    latestFieldsRef.current = { ...initialData };
+  }, [value, initialData]);
 
   const handleFieldChange = (
     updatedFlat: string,
@@ -90,8 +115,19 @@ export default function AddressInput({
     updatedCity: string,
     updatedPin: string,
     updatedState: string,
-    updatedCountry: string = country
+    updatedCountry: string = latestFieldsRef.current.country
   ) => {
+    latestFieldsRef.current = {
+      flat: updatedFlat,
+      street: updatedStreet,
+      locality: updatedLocality,
+      landmark: updatedLandmark,
+      city: updatedCity,
+      pin: updatedPin,
+      state: updatedState,
+      country: updatedCountry,
+    };
+
     const cityTrim = updatedCity.trim();
     const pinTrim = updatedPin.trim();
     let cityPin = "";
@@ -112,6 +148,7 @@ export default function AddressInput({
       updatedState.trim(),
       (addressCountry ?? updatedCountry).trim(),
     ].join("\n");
+    lastEmittedRef.current = compiled;
     onChange(compiled);
   };
 
@@ -132,7 +169,17 @@ export default function AddressInput({
           setCity(res.city);
           setState(res.state);
           setIsReadOnlyFields(true);
-          handleFieldChange(flat, street, locality, landmark, res.city, pin, res.state, country);
+          const latest = latestFieldsRef.current;
+          handleFieldChange(
+            latest.flat,
+            latest.street,
+            latest.locality,
+            latest.landmark,
+            res.city,
+            pin,
+            res.state,
+            latest.country
+          );
         } else {
           setSuggestions([]);
           setIsReadOnlyFields(false);

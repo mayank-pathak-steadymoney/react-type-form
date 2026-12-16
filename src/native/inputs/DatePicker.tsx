@@ -8,6 +8,9 @@ export interface NativeDatePickerProps {
   field: FieldConfig;
   value: string;
   onChange: (value: string) => void;
+  onSubmitEditing?: () => void;
+  returnKeyType?: "done" | "next" | "go" | "search" | "send";
+  autoFocus?: boolean;
   lang: Locale;
 }
 
@@ -15,6 +18,9 @@ export default function DatePicker({
   field,
   value,
   onChange,
+  onSubmitEditing,
+  returnKeyType = "next",
+  autoFocus = true,
   lang,
 }: NativeDatePickerProps) {
   const { theme, translations } = useTypeformNative();
@@ -47,6 +53,9 @@ export default function DatePicker({
         placeholderTextColor={theme.textMuted}
         value={value ?? ""}
         onChangeText={handleTextChange}
+        onSubmitEditing={onSubmitEditing}
+        returnKeyType={returnKeyType}
+        autoFocus={autoFocus}
         keyboardType="number-pad"
         maxLength={10}
         textAlign="center"

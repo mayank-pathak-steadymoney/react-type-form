@@ -24,33 +24,14 @@ function formatCardNumber(raw, prevCursor = raw.length) {
     }
     return { formatted, cursor };
 }
-function detectCardNetwork(value) {
-    const d = value.replace(/\s/g, "");
-    if (d.length === 0)
-        return null;
-    const n2 = parseInt(d.slice(0, 2), 10);
-    const n4 = parseInt(d.slice(0, 4), 10);
-    const n6 = parseInt(d.slice(0, 6), 10);
-    if (n2 === 34 || n2 === 37)
-        return { name: "Amex", icon: "AMEX" };
-    if (d[0] === "4")
-        return { name: "Visa", icon: "VISA" };
-    if ((n2 >= 51 && n2 <= 55) || (n4 >= 2221 && n4 <= 2720))
-        return { name: "Mastercard", icon: "MC" };
-    if (n4 === 6011 || n2 === 65 || (n2 >= 64 && n2 <= 64) || (n6 >= 622126 && n6 <= 622925))
-        return { name: "Discover", icon: "DISC" };
-    if (n2 === 60 || n2 === 65 || n2 === 81 || n2 === 82 || d.startsWith("508"))
-        return { name: "RuPay", icon: "RUPAY" };
-    if (n2 === 36 || n2 === 38 || (parseInt(d.slice(0, 3), 10) >= 300 && parseInt(d.slice(0, 3), 10) <= 305))
-        return { name: "Diners Club", icon: "DC" };
-    return null;
-}
 function CardInput({ field, value, onChange, onKeyDown, lang, }) {
     const { t } = (0, context_1.useTypeformWeb)();
     const cardInputRef = (0, react_1.useRef)(null);
     const cardCursorRef = (0, react_1.useRef)(0);
+    const shouldRestoreCursorRef = (0, react_1.useRef)(false);
     (0, react_1.useEffect)(() => {
-        if (cardInputRef.current) {
+        if (shouldRestoreCursorRef.current && cardInputRef.current) {
+            shouldRestoreCursorRef.current = false;
             cardInputRef.current.setSelectionRange(cardCursorRef.current, cardCursorRef.current);
         }
     });
@@ -63,15 +44,17 @@ function CardInput({ field, value, onChange, onKeyDown, lang, }) {
         const cursor = e.target.selectionStart ?? e.target.value.length;
         const result = formatCardNumber(e.target.value, cursor);
         cardCursorRef.current = result.cursor;
+        shouldRestoreCursorRef.current = true;
         onChange(result.formatted);
     }, [onChange]);
     const cardDigits = (value ?? "").replace(/\s/g, "");
-    const cardNetwork = detectCardNetwork(cardDigits);
+    const cardNetwork = (0, utils_1.detectCardNetwork)(cardDigits);
     const cardSegments = [
         cardDigits.slice(0, 4),
         cardDigits.slice(4, 8),
         cardDigits.slice(8, 12),
         cardDigits.slice(12, 16),
+        ...(cardDigits.length > 16 ? [cardDigits.slice(16, 19)] : []),
     ];
     const enterCardNumberLabel = t.enterCardNumber;
     return ((0, jsx_runtime_1.jsxs)("div", { className: "relative w-full max-w-lg mx-auto space-y-5", children: [(0, jsx_runtime_1.jsxs)("div", { className: "flex items-center justify-center gap-2 sm:gap-3", "aria-hidden": "true", children: [cardSegments.map((seg, i) => ((0, jsx_runtime_1.jsx)("div", { className: `
@@ -92,15 +75,15 @@ function CardInput({ field, value, onChange, onKeyDown, lang, }) {
             ${cardNetwork
                             ? "border-primary/30 bg-primary/[0.08] text-primary-light scale-100 opacity-100"
                             : "border-theme-primary/[0.04] bg-transparent text-theme-primary/10 scale-95 opacity-50"}
-          `, children: cardNetwork ? cardNetwork.icon : ((0, jsx_runtime_1.jsxs)("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round", className: "opacity-40", children: [(0, jsx_runtime_1.jsx)("rect", { x: "1", y: "4", width: "22", height: "16", rx: "2", ry: "2" }), (0, jsx_runtime_1.jsx)("line", { x1: "1", y1: "10", x2: "23", y2: "10" })] })) })] }), (0, jsx_runtime_1.jsx)("div", { className: "relative", children: (0, jsx_runtime_1.jsx)("div", { className: "relative flex items-center border-b-2 border-theme-primary/10 focus-within:border-primary/60 transition-all duration-300", children: (0, jsx_runtime_1.jsx)("input", { ref: cardInputRef, type: "text", inputMode: "numeric", autoComplete: "cc-number", onKeyDown: onKeyDown, placeholder: (0, utils_1.getLocalizedText)(field.placeholder, lang) || enterCardNumberLabel, value: value ?? "", maxLength: 23, onChange: handleCardChange, className: "w-full bg-transparent text-theme-primary/90 focus:outline-none text-xl sm:text-2xl py-3 text-center tracking-[0.18em] font-mono transition-colors duration-300 placeholder:text-theme-primary/15 placeholder:tracking-normal placeholder:font-sans placeholder:text-base" }) }) }), (0, jsx_runtime_1.jsxs)("div", { className: "space-y-2", children: [(0, jsx_runtime_1.jsx)("div", { className: "flex gap-1 h-[3px] rounded-full overflow-hidden", children: [0, 1, 2, 3].map((i) => {
-                            const segLen = cardSegments[i]?.length ?? 0;
-                            const fill = Math.min(segLen / 4, 1);
+          `, children: cardNetwork ? cardNetwork.icon : ((0, jsx_runtime_1.jsxs)("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round", className: "opacity-40", children: [(0, jsx_runtime_1.jsx)("rect", { x: "1", y: "4", width: "22", height: "16", rx: "2", ry: "2" }), (0, jsx_runtime_1.jsx)("line", { x1: "1", y1: "10", x2: "23", y2: "10" })] })) })] }), (0, jsx_runtime_1.jsx)("div", { className: "relative", children: (0, jsx_runtime_1.jsx)("div", { className: "relative flex items-center border-b-2 border-theme-primary/10 focus-within:border-primary/60 transition-all duration-300", children: (0, jsx_runtime_1.jsx)("input", { ref: cardInputRef, type: "text", inputMode: "numeric", autoComplete: "cc-number", onKeyDown: onKeyDown, placeholder: (0, utils_1.getLocalizedText)(field.placeholder, lang) || enterCardNumberLabel, value: value ?? "", maxLength: 23, onChange: handleCardChange, className: "w-full bg-transparent text-theme-primary/90 focus:outline-none text-xl sm:text-2xl py-3 text-center tracking-[0.18em] font-mono transition-colors duration-300 placeholder:text-theme-primary/15 placeholder:tracking-normal placeholder:font-sans placeholder:text-base" }) }) }), (0, jsx_runtime_1.jsxs)("div", { className: "space-y-2", children: [(0, jsx_runtime_1.jsx)("div", { className: "flex gap-1 h-[3px] rounded-full overflow-hidden", children: cardSegments.map((seg, i) => {
+                            const targetLen = i === 4 ? 3 : 4;
+                            const fill = Math.min(seg.length / targetLen, 1);
                             return ((0, jsx_runtime_1.jsx)("div", { className: "flex-1 bg-theme-primary/[0.04] rounded-full overflow-hidden", children: (0, jsx_runtime_1.jsx)("div", { className: "h-full rounded-full transition-all duration-500 ease-out", style: {
                                         width: `${fill * 100}%`,
                                         background: fill === 1
                                             ? "linear-gradient(90deg, var(--primary), var(--primary-light))"
                                             : "rgba(var(--primary-rgb), 0.3)",
                                     } }) }, i));
-                        }) }), (0, jsx_runtime_1.jsxs)("div", { className: "flex items-center justify-between px-1", children: [(0, jsx_runtime_1.jsx)("span", { className: "font-sans text-[10px] text-theme-primary/25", children: cardNetwork ? cardNetwork.name : enterCardNumberLabel }), (0, jsx_runtime_1.jsxs)("span", { className: `font-sans text-[10px] transition-colors duration-300 ${cardDigits.length >= 13 ? "text-primary-light/60" : "text-theme-primary/25"}`, children: [cardDigits.length, " / 16"] })] })] })] }));
+                        }) }), (0, jsx_runtime_1.jsxs)("div", { className: "flex items-center justify-between px-1", children: [(0, jsx_runtime_1.jsx)("span", { className: "font-sans text-[10px] text-theme-primary/25", children: cardNetwork ? cardNetwork.name : enterCardNumberLabel }), (0, jsx_runtime_1.jsxs)("span", { className: `font-sans text-[10px] transition-colors duration-300 ${cardDigits.length >= 13 ? "text-primary-light/60" : "text-theme-primary/25"}`, children: [cardDigits.length, " / ", cardDigits.length > 16 ? 19 : 16] })] })] })] }));
 }
 //# sourceMappingURL=CardInput.js.map

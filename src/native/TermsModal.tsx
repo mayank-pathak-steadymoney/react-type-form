@@ -6,13 +6,14 @@ import {
   ScrollView,
   Modal,
 } from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useTypeformNative } from "./context";
 
 export interface NativeTermsModalProps {
   visible: boolean;
   termsText?: string | null;
   termsError?: string | null;
+  isSubmitting?: boolean;
   onAgree: () => void;
   onCancel: () => void;
 }
@@ -21,6 +22,7 @@ export default function TermsModal({
   visible,
   termsText,
   termsError,
+  isSubmitting = false,
   onAgree,
   onCancel,
 }: NativeTermsModalProps) {
@@ -44,54 +46,56 @@ export default function TermsModal({
       presentationStyle="fullScreen"
       onRequestClose={onCancel}
     >
-      <SafeAreaProvider>
-        <SafeAreaView
-          style={[styles.safeArea, { backgroundColor: theme.background }]}
-          edges={["top", "bottom", "left", "right"]}
-        >
-          <View style={styles.header}>
-            <Text style={[styles.headerTitle, { color: theme.text }]}>
-              {termsTitle}
+      <SafeAreaView
+        style={[styles.safeArea, { backgroundColor: theme.background }]}
+        edges={["top", "bottom", "left", "right"]}
+      >
+        <View style={styles.header}>
+          <Text style={[styles.headerTitle, { color: theme.text }]}>
+            {termsTitle}
+          </Text>
+        </View>
+
+        <View style={styles.body}>
+          <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>
+            {yourAgreementLabel}
+          </Text>
+          <ScrollView
+            style={[styles.termsBox, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}
+            contentContainerStyle={styles.termsContent}
+          >
+            <Text style={[styles.termsText, { color: hasTerms ? theme.textSecondary : theme.error }]}>
+              {hasTerms ? termsText : termsError}
             </Text>
-          </View>
+          </ScrollView>
+        </View>
 
-          <View style={styles.body}>
-            <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>
-              {yourAgreementLabel}
+        <View style={[styles.footer, { borderTopColor: theme.border }]}>
+          <TouchableOpacity
+            style={[
+              styles.agreeButton,
+              { backgroundColor: theme.primary, opacity: hasTerms && !isSubmitting ? 1 : 0.4 },
+            ]}
+            disabled={!hasTerms || isSubmitting}
+            onPress={() => {
+              if (!hasTerms || isSubmitting) return;
+              onAgree();
+            }}
+          >
+            <Text style={styles.agreeButtonText}>{agreeLabel}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.cancelButton}
+            disabled={isSubmitting}
+            onPress={onCancel}
+          >
+            <Text style={[styles.cancelButtonText, { color: theme.textSecondary }]}>
+              {cancelLabel}
             </Text>
-            <ScrollView
-              style={[styles.termsBox, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}
-              contentContainerStyle={styles.termsContent}
-            >
-              <Text style={[styles.termsText, { color: hasTerms ? theme.textSecondary : theme.error }]}>
-                {hasTerms ? termsText : termsError}
-              </Text>
-            </ScrollView>
-          </View>
-
-          <View style={[styles.footer, { borderTopColor: theme.border }]}>
-            <TouchableOpacity
-              style={[
-                styles.agreeButton,
-                { backgroundColor: theme.primary, opacity: hasTerms ? 1 : 0.4 },
-              ]}
-              disabled={!hasTerms}
-              onPress={onAgree}
-            >
-              <Text style={styles.agreeButtonText}>{agreeLabel}</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.cancelButton}
-              onPress={onCancel}
-            >
-              <Text style={[styles.cancelButtonText, { color: theme.textSecondary }]}>
-                {cancelLabel}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </SafeAreaView>
-      </SafeAreaProvider>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
     </Modal>
   );
 }

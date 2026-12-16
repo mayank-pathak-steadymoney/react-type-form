@@ -22,7 +22,7 @@ function PdfThumbnail({ file }) {
                 }
                 let pdfData;
                 if (file.base64) {
-                    const base64Str = file.base64.split(",")[1];
+                    const base64Str = file.base64.includes(",") ? file.base64.split(",")[1] : file.base64;
                     const binaryString = atob(base64Str);
                     const len = binaryString.length;
                     pdfData = new Uint8Array(len);
@@ -79,10 +79,10 @@ function PdfThumbnail({ file }) {
         return () => {
             active = false;
         };
-    }, [file]);
+    }, [file, pdfjs]);
     if (error) {
         return ((0, jsx_runtime_1.jsx)("div", { className: "flex flex-col items-center justify-center h-full w-full bg-red-500/10 text-red-500 font-bold text-[10px] tracking-wider uppercase select-none", children: "PDF" }));
     }
-    return ((0, jsx_runtime_1.jsxs)("div", { className: "relative h-80 w-80 shrink-0 bg-primary/5 rounded-xl overflow-hidden flex items-center justify-center", children: [loading && ((0, jsx_runtime_1.jsx)("span", { className: "absolute inset-0 flex items-center justify-center text-xs animate-pulse text-primary-light", children: "\u231B" })), (0, jsx_runtime_1.jsx)("canvas", { ref: canvasRef, className: "h-full w-full object-cover" })] }));
+    return ((0, jsx_runtime_1.jsxs)("div", { className: "relative h-20 w-20 shrink-0 bg-primary/5 rounded-xl overflow-hidden flex items-center justify-center", children: [loading && ((0, jsx_runtime_1.jsx)("span", { className: "absolute inset-0 flex items-center justify-center text-xs animate-pulse text-primary-light", children: "\u231B" })), (0, jsx_runtime_1.jsx)("canvas", { ref: canvasRef, className: "h-full w-full object-cover" })] }));
 }
 //# sourceMappingURL=PdfThumbnail.js.map

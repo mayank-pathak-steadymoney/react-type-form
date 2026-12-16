@@ -5,9 +5,8 @@ export interface ServiceCardProps {
     isActive?: boolean;
     icon?: ReactNode;
     onClick?: () => void;
-    onLoginRequired?: (moduleKey?: string) => void;
+    onLockedClick?: (moduleKey?: string) => void;
     moduleKey?: string;
-    source?: string;
 }
-export default function ServiceCard({ title, description, isActive, icon, onClick, onLoginRequired, moduleKey, }: ServiceCardProps): React.JSX.Element;
+export default function ServiceCard({ title, description, isActive, icon, onClick, onLockedClick, moduleKey, }: ServiceCardProps): React.JSX.Element;
 //# sourceMappingURL=ServiceCard.d.ts.map

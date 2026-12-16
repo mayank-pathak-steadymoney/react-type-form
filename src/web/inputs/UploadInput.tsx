@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import type { FieldConfig, Locale } from "../../core/types";
 import PdfThumbnail from "./PdfThumbnail";
 import { useTypeformWeb } from "../context";
@@ -17,10 +17,43 @@ export default function UploadInput({
   value,
   onChange,
 }: UploadInputProps) {
-  const { t } = useTypeformWeb();
+  const { t, fileUploadHandler } = useTypeformWeb();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragActive, setDragActive] = useState(false);
   const [previewFile, setPreviewFile] = useState<any | null>(null);
+  const [isCustomUploading, setIsCustomUploading] = useState(false);
+
+  useEffect(() => {
+    if (!previewFile) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setPreviewFile(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [previewFile]);
+
+  const handleCustomUpload = async () => {
+    if (!fileUploadHandler || isCustomUploading) return;
+    const currentFiles: any[] = Array.isArray(value) ? value : [];
+    const maxFiles = field.validation?.maxFiles;
+    const remaining = maxFiles !== undefined ? maxFiles - currentFiles.length : Infinity;
+    if (remaining <= 0) return;
+
+    try {
+      setIsCustomUploading(true);
+      const selected = await fileUploadHandler(field);
+      if (selected && selected.length > 0) {
+        const toAdd = maxFiles !== undefined ? selected.slice(0, remaining) : selected;
+        onChange([...currentFiles, ...toAdd]);
+      }
+    } finally {
+      setIsCustomUploading(false);
+    }
+  };
 
   const handleFilesSelect = (files: FileList) => {
     const currentFiles: any[] = Array.isArray(value) ? value : [];
@@ -83,11 +116,13 @@ export default function UploadInput({
                 key={`${file.name}-${index}`}
                 className="flex items-center justify-between p-3 bg-theme-primary/[0.03] border border-primary/30 rounded-2xl animate-slide-up-fade"
               >
-                <div
+                <button
+                  type="button"
+                  disabled={!isPreviewable}
                   onClick={() => isPreviewable && setPreviewFile(file)}
-                  className={`flex items-center gap-3 text-left min-w-0 flex-1 ${isPreviewable ? "cursor-pointer hover:opacity-85" : ""}`}
+                  className={`flex items-center gap-3 text-left min-w-0 flex-1 ${isPreviewable ? "cursor-pointer hover:opacity-85" : "cursor-default"}`}
                 >
-                  <div className="h-80 w-80 shrink-0 rounded-xl overflow-hidden bg-primary/10 border border-primary/30 flex items-center justify-center text-primary-light relative select-none">
+                  <div className="h-20 w-20 shrink-0 rounded-xl overflow-hidden bg-primary/10 border border-primary/30 flex items-center justify-center text-primary-light relative select-none">
                     {isImage ? (
                       <img
                         src={file.base64 || file.url}
@@ -110,9 +145,10 @@ export default function UploadInput({
                       </p>
                     )}
                   </div>
-                </div>
+                </button>
                 <button
                   type="button"
+                  aria-label={`Remove ${file.name}`}
                   onClick={() => handleRemoveFile(index)}
                   className="h-7 w-7 shrink-0 ml-2 rounded-full bg-theme-primary/5 border border-theme-primary/10 text-theme-primary/60 hover:text-theme-primary hover:bg-theme-primary/10 flex items-center justify-center transition-all text-xs"
                 >
@@ -126,6 +162,18 @@ export default function UploadInput({
 
       {!isAtLimit && (
         <div
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (fileUploadHandler) {
+                void handleCustomUpload();
+              } else {
+                fileInputRef.current?.click();
+              }
+            }
+          }}
           onDragOver={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -148,7 +196,13 @@ export default function UploadInput({
               handleFilesSelect(e.dataTransfer.files);
             }
           }}
-          onClick={() => fileInputRef.current?.click()}
+          onClick={() => {
+            if (fileUploadHandler) {
+              void handleCustomUpload();
+            } else {
+              fileInputRef.current?.click();
+            }
+          }}
           className={`w-full p-8 border-2 border-dashed rounded-3xl text-center cursor-pointer transition-all duration-300 flex flex-col items-center justify-center gap-4 bg-theme-primary/[0.02] hover:bg-theme-primary/[0.04] ${
             dragActive
               ? "border-primary bg-primary/5 shadow-[0_0_20px_rgba(var(--primary-rgb),0.15)]"
@@ -159,6 +213,7 @@ export default function UploadInput({
             ref={fileInputRef}
             type="file"
             multiple
+            accept={field.validation?.accept?.join(",") || undefined}
             onChange={(e) => {
               if (e.target.files && e.target.files.length > 0) {
                 handleFilesSelect(e.target.files);
@@ -201,14 +256,24 @@ export default function UploadInput({
       )}
 
       {previewFile && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-landing/80 backdrop-blur-md p-4 animate-fade-in">
-          <div className="relative w-full max-w-4xl bg-theme-primary/[0.02] border border-primary/20 rounded-3xl p-6 shadow-2xl flex flex-col gap-4 animate-scale-up">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={previewFile.name}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-landing/80 backdrop-blur-md p-4 animate-fade-in"
+          onClick={() => setPreviewFile(null)}
+        >
+          <div
+            className="relative w-full max-w-4xl bg-theme-primary/[0.02] border border-primary/20 rounded-3xl p-6 shadow-2xl flex flex-col gap-4 animate-scale-up"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between">
               <h3 className="font-sans text-base font-semibold text-theme-primary truncate max-w-md">
                 {previewFile.name}
               </h3>
               <button
                 type="button"
+                aria-label="Close preview"
                 onClick={() => setPreviewFile(null)}
                 className="h-9 w-9 rounded-full bg-theme-primary/5 border border-theme-primary/10 text-theme-primary/60 hover:text-theme-primary hover:bg-theme-primary/10 flex items-center justify-center transition-all text-sm"
               >
@@ -223,12 +288,16 @@ export default function UploadInput({
                   alt={previewFile.name}
                   className="max-w-full max-h-[60vh] object-contain rounded-xl"
                 />
-              ) : (
+              ) : (previewFile.type === "application/pdf" || /\.pdf$/i.test(previewFile.name)) &&
+                typeof (previewFile.base64 || previewFile.url) === "string" &&
+                /^(data:application\/pdf;|https?:|blob:|\/)/i.test(previewFile.base64 || previewFile.url) ? (
                 <iframe
                   src={previewFile.base64 || previewFile.url}
                   title={previewFile.name}
                   className="w-full h-[60vh] rounded-xl border-none bg-white"
                 />
+              ) : (
+                <p className="font-sans text-sm text-theme-primary/60">{previewFile.name}</p>
               )}
             </div>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useMemo } from "react";
+import React, { useRef, useCallback } from "react";
 import ServiceCard from "./ServiceCard";
 import QuestionRenderer from "./QuestionRenderer";
 import ReceiptScreen from "./ReceiptScreen";
@@ -16,18 +16,14 @@ import { useKeyboardOffset } from "./hooks/useKeyboardOffset";
 import { TypeformWebContext } from "./context";
 import type { FormEngineProps } from "../core/types";
 import { getLocalizedText, assertTranslations } from "../core/utils";
+import { filterVisibleAnswers } from "../core/visibility";
 import { useSchema } from "../core/schema";
 
 export interface WebFormProps extends FormEngineProps {
   termsText?: string | null;
   termsError?: string | null;
-  user?: any;
-  authLoading?: boolean;
-  initialModuleKey?: string | null;
-  onLoginRequired?: (moduleKey?: string) => void;
   logo?: React.ReactNode;
   pdfjs?: any;
-  hideCloseButton?: boolean;
 }
 
 export default function Form({
@@ -38,7 +34,6 @@ export default function Form({
   requestedFields,
   calculationsRegistry = {},
   validatorsRegistry = {},
-  source,
   lang,
   dialogOnly = false,
   skipReview = false,
@@ -47,15 +42,18 @@ export default function Form({
   translations,
   termsText,
   termsError,
-  user,
-  authLoading = false,
   initialModuleKey,
-  onLoginRequired,
   logo,
   pdfjs,
   postalLookup,
   addressCountry,
   hideCloseButton = false,
+  onClose,
+  fileUploadHandler,
+  isModuleLocked = false,
+  isModuleAccessLoading = false,
+  onLockedModuleClick,
+  lockedActionLabel,
 }: WebFormProps) {
   assertTranslations(translations);
   const schema = useSchema(rawSchema, requestedFields);
@@ -67,31 +65,47 @@ export default function Form({
     schema,
     calculationsRegistry,
     validatorsRegistry,
-    source,
     lang,
     skipReview,
     skipTerms,
     translations,
-    user,
-    authLoading,
     initialModuleKey,
+    dialogOnly,
+    isModuleLocked,
+    isModuleAccessLoading,
   });
 
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  useFormDialog(dialogRef, wizard.activeModule, wizard.setActiveModule);
+  const handleDismiss = useCallback(() => {
+    wizard.setActiveModule(null);
+    onClose?.();
+  }, [wizard.setActiveModule, onClose]);
 
-  const { footerStyle, viewportStyle } = useKeyboardOffset(wizard.activeModule);
+  const handleEscapeCancel = useCallback(() => {
+    if (!skipTerms && wizard.showTermsModal) {
+      wizard.setShowTermsModal(false);
+      return true;
+    }
+    return false;
+  }, [skipTerms, wizard.showTermsModal, wizard.setShowTermsModal]);
+
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const isDialogOpen = Boolean(wizard.activeModule && wizard.moduleConfig);
+  useFormDialog(dialogRef, isDialogOpen, handleDismiss, handleEscapeCancel);
+
+  const { viewportStyle } = useKeyboardOffset(wizard.activeModule);
 
   const contextValue = {
     translations,
     t: translations,
     lang,
     termsText,
-    user,
-    authLoading,
+    isModuleLocked,
+    isModuleAccessLoading,
+    lockedActionLabel,
     pdfjs,
     postalLookup,
     addressCountry,
+    fileUploadHandler,
   };
 
   const dialogMarkup = (
@@ -110,7 +124,7 @@ export default function Form({
 
           <FormHeader
             progressPercent={wizard.progressPercent}
-            onClose={() => wizard.setActiveModule(null)}
+            onClose={handleDismiss}
             logo={logo}
             title={getLocalizedText(wizard.moduleConfig?.title || schema.title, lang)}
             hideCloseButton={hideCloseButton}
@@ -145,9 +159,10 @@ export default function Form({
                   resolveLabel={wizard.resolveLabel}
                   onEditField={wizard.handleEditField}
                   onSubmit={skipTerms ? wizard.handleSubmit : () => wizard.setShowTermsModal(true)}
-                  onClose={() => wizard.setActiveModule(null)}
+                  onClose={handleDismiss}
                   lang={lang}
                   error={wizard.errorMsg}
+                  isSubmitting={wizard.isSubmitting}
                 />
               )}
 
@@ -161,10 +176,13 @@ export default function Form({
               {wizard.formStatus === "submitted" && (
                 <ReceiptScreen
                   config={wizard.moduleConfig.submission.successScreen}
-                  answers={wizard.answers}
+                  moduleConfig={wizard.moduleConfig}
+                  activeSteps={wizard.activeSteps}
+                  requestedFields={requestedFields}
+                  answers={filterVisibleAnswers(wizard.moduleConfig, wizard.answers)}
                   resolveLabel={wizard.resolveLabel}
                   referenceId={wizard.referenceId}
-                  onClose={() => wizard.setActiveModule(null)}
+                  onClose={handleDismiss}
                   lang={lang}
                 />
               )}
@@ -173,7 +191,6 @@ export default function Form({
 
           {wizard.formStatus === "editing" && (
             <FormFooter
-              footerStyle={footerStyle}
               isEditingFromReview={wizard.isEditingFromReview}
               currentStepIndex={wizard.currentStepIndex}
               displayedTotal={wizard.displayedTotal}
@@ -182,6 +199,7 @@ export default function Form({
               currentFieldType={wizard.currentField?.type}
               nonDeferredStepsLength={wizard.nonDeferredSteps.length}
               activeStepsLength={wizard.activeSteps.length}
+              skipReview={skipReview}
               onBack={wizard.handleBack}
               onCancelEdit={() => {
                 wizard.setErrorMsg(null);
@@ -198,9 +216,12 @@ export default function Form({
 
       {!skipTerms && wizard.showTermsModal && (
         <TermsModal
+          style={viewportStyle}
           termsText={termsText}
           termsError={termsError}
+          isSubmitting={wizard.isSubmitting}
           onAgree={() => {
+            if (wizard.isSubmitting) return;
             wizard.setShowTermsModal(false);
             wizard.handleSubmit();
           }}
@@ -234,8 +255,7 @@ export default function Form({
               description={getLocalizedText(mod.subtitle, lang)}
               isActive={wizard.activeModule === key}
               onClick={() => wizard.handleModuleOpen(key)}
-              onLoginRequired={onLoginRequired}
-              source={source}
+              onLockedClick={onLockedModuleClick}
             />
           ))}
         </div>

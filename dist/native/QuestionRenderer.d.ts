@@ -11,7 +11,8 @@ export interface NativeQuestionRendererProps {
     label?: string;
     onChange: (value: any) => void;
     onAutoAdvance: () => void;
+    onSubmitEditing?: () => void;
     lang: Locale;
 }
-export default function QuestionRenderer({ field, fieldKey, value, answers, resolvedOptions, error, resolvedDescription, label, onChange, onAutoAdvance, lang, }: NativeQuestionRendererProps): React.JSX.Element;
+export default function QuestionRenderer({ field, fieldKey, value, answers, resolvedOptions, error, resolvedDescription, label, onChange, onAutoAdvance, onSubmitEditing, lang, }: NativeQuestionRendererProps): React.JSX.Element;
 //# sourceMappingURL=QuestionRenderer.d.ts.map

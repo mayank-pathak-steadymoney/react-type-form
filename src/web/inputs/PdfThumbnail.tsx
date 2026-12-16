@@ -31,7 +31,7 @@ export default function PdfThumbnail({ file }: PdfThumbnailProps) {
 
         let pdfData: Uint8Array;
         if (file.base64) {
-          const base64Str = file.base64.split(",")[1];
+          const base64Str = file.base64.includes(",") ? file.base64.split(",")[1] : file.base64;
           const binaryString = atob(base64Str);
           const len = binaryString.length;
           pdfData = new Uint8Array(len);
@@ -93,7 +93,7 @@ export default function PdfThumbnail({ file }: PdfThumbnailProps) {
     return () => {
       active = false;
     };
-  }, [file]);
+  }, [file, pdfjs]);
 
   if (error) {
     return (
@@ -104,7 +104,7 @@ export default function PdfThumbnail({ file }: PdfThumbnailProps) {
   }
 
   return (
-    <div className="relative h-80 w-80 shrink-0 bg-primary/5 rounded-xl overflow-hidden flex items-center justify-center">
+    <div className="relative h-20 w-20 shrink-0 bg-primary/5 rounded-xl overflow-hidden flex items-center justify-center">
       {loading && (
         <span className="absolute inset-0 flex items-center justify-center text-xs animate-pulse text-primary-light">
           ⌛

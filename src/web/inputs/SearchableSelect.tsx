@@ -102,6 +102,9 @@ export default function SearchableSelect({
         <input
           ref={inputRef}
           type="text"
+          role="combobox"
+          aria-expanded={isOpen}
+          aria-autocomplete="list"
           className="w-full bg-transparent border-b-2 border-theme-primary/20 text-theme-primary focus:border-primary focus:outline-none text-2xl md:text-3xl py-2 px-2 text-center tracking-wide font-sans placeholder-primary/30"
           placeholder={placeholder || typeToSearchLabel}
           value={isOpen ? search : selectedLabel || search}
@@ -126,18 +129,22 @@ export default function SearchableSelect({
       {isOpen && filteredOptions.length > 0 && (
         <div
           ref={listRef}
+          role="listbox"
           className="absolute z-50 left-0 right-0 mt-2 max-h-48 md:max-h-60 overflow-y-auto bg-theme-primary/[0.04] border border-primary/30 rounded-xl shadow-2xl backdrop-blur-lg"
           style={{ scrollbarWidth: "thin" }}
         >
           {filteredOptions.map((opt, idx) => (
             <div
               key={String(opt.value)}
+              role="option"
+              aria-selected={opt.value === value}
               className={`px-6 py-3 cursor-pointer text-base md:text-lg transition-colors duration-200 font-sans ${
                 idx === highlightedIndex
                   ? "bg-primary/20 text-primary-light font-medium"
                   : "text-theme-primary/80 hover:bg-theme-primary/5"
               }`}
-              onMouseDown={() => {
+              onMouseDown={(e) => {
+                e.preventDefault();
                 onChange(opt.value);
                 setSearch("");
                 setIsOpen(false);

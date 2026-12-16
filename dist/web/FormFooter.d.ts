@@ -9,11 +9,12 @@ export interface FormFooterProps {
     currentFieldType?: string;
     nonDeferredStepsLength: number;
     activeStepsLength: number;
+    skipReview?: boolean;
     onBack: () => void;
     onCancelEdit: () => void;
     onUploadLater: () => void;
     onNext: () => void;
     onSaveAndReturn: () => void;
 }
-export default function FormFooter({ footerStyle, isEditingFromReview, currentStepIndex, displayedTotal, isWiggling, progressPercent, currentFieldType, nonDeferredStepsLength, activeStepsLength, onBack, onCancelEdit, onUploadLater, onNext, onSaveAndReturn, }: FormFooterProps): React.JSX.Element;
+export default function FormFooter({ footerStyle, isEditingFromReview, currentStepIndex, displayedTotal, isWiggling, progressPercent, currentFieldType, nonDeferredStepsLength, activeStepsLength, skipReview, onBack, onCancelEdit, onUploadLater, onNext, onSaveAndReturn, }: FormFooterProps): React.JSX.Element;
 //# sourceMappingURL=FormFooter.d.ts.map

@@ -12,7 +12,7 @@ import ReadonlyInput from "./inputs/ReadonlyInput";
 import UploadInput from "./inputs/UploadInput";
 import AddressInput from "./inputs/AddressInput";
 import type { FieldConfig, OptionConfig, Locale } from "../core/types";
-import { getLocalizedText } from "../core/utils";
+import { getLocalizedText, sanitizeHelpUrl } from "../core/utils";
 import { useTypeformWeb } from "./context";
 
 export interface QuestionRendererProps {
@@ -46,18 +46,19 @@ export default function QuestionRenderer({
 }: QuestionRendererProps) {
   const { t } = useTypeformWeb();
   const displayLabel = label || getLocalizedText(field.label, lang);
+  const safeHelpUrl = sanitizeHelpUrl(getLocalizedText(field.helpUrl, lang));
   const [showHelp, setShowHelp] = React.useState(false);
 
   React.useEffect(() => {
     setShowHelp(false);
-    if (!getLocalizedText(field.helpUrl, lang)) return;
+    if (!safeHelpUrl) return;
 
     const timer = setTimeout(() => {
       setShowHelp(true);
     }, 2000);
 
     return () => clearTimeout(timer);
-  }, [fieldKey, value, field.helpUrl, lang]);
+  }, [fieldKey, value, safeHelpUrl]);
 
   return (
     <div
@@ -67,15 +68,15 @@ export default function QuestionRenderer({
       {/* Question Title */}
       <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl leading-tight font-medium text-theme-primary max-w-xl flex items-center justify-center gap-3">
         <span>{displayLabel}</span>
-        {getLocalizedText(field.helpUrl, lang) && (
+        {safeHelpUrl && (
           <a
-            href={getLocalizedText(field.helpUrl, lang)}
+            href={safeHelpUrl}
             target="_blank"
             rel="noopener noreferrer"
             className={`
               inline-flex items-center justify-center
-              w-12 h-12 rounded-full text-xxl font-sans font-semibold
-              bg-primary-light/4 border border-primary-light/4 text-primary-light/80
+              w-12 h-12 rounded-full text-xl font-sans font-semibold
+              bg-primary-light/[0.04] border border-primary-light/[0.04] text-primary-light/80
               hover:bg-primary-light/20 hover:scale-105 active:scale-95
               shadow-sm shadow-primary-light/5
               transition-all duration-500 ease-out transform
@@ -166,6 +167,7 @@ export default function QuestionRenderer({
             placeholder={getLocalizedText(field.placeholder, lang) || t.datePlaceholder}
             onKeyDown={onKeyDown}
             label={getLocalizedText(field.label, lang)}
+            defaultYear={field.defaultYear}
             lang={lang}
           />
         )}

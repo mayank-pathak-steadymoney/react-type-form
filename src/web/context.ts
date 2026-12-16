@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from "react";
 import type {
+  FileUploadHandler,
   Locale,
   PostalLookupHandler,
   TypeformTranslations,
@@ -12,11 +13,13 @@ export interface TypeformWebContextValue {
   t: TypeformTranslations;
   lang: Locale;
   termsText?: string | null;
-  user?: any;
-  authLoading?: boolean;
+  isModuleLocked?: boolean;
+  isModuleAccessLoading?: boolean;
+  lockedActionLabel?: string;
   pdfjs?: any;
   postalLookup?: PostalLookupHandler;
   addressCountry?: string;
+  fileUploadHandler?: FileUploadHandler;
 }
 
 export const TypeformWebContext = createContext<TypeformWebContextValue | null>(null);

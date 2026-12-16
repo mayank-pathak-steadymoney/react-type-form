@@ -90,7 +90,31 @@ function AddressInput({ value, onChange, onKeyDown, }) {
     const [suggestions, setSuggestions] = (0, react_1.useState)([]);
     const [isLoading, setIsLoading] = (0, react_1.useState)(false);
     const [isReadOnlyFields, setIsReadOnlyFields] = (0, react_1.useState)(false);
+    const lastEmittedRef = (0, react_1.useRef)(null);
+    const latestFieldsRef = (0, react_1.useRef)({
+        flat: initialData.flat,
+        street: initialData.street,
+        locality: initialData.locality,
+        landmark: initialData.landmark,
+        city: initialData.city,
+        pin: initialData.pin,
+        state: initialData.state,
+        country: initialData.country,
+    });
+    latestFieldsRef.current = {
+        flat,
+        street,
+        locality,
+        landmark,
+        city,
+        pin,
+        state,
+        country,
+    };
     (0, react_1.useEffect)(() => {
+        if (value === lastEmittedRef.current)
+            return;
+        lastEmittedRef.current = null;
         setFlat(initialData.flat);
         setStreet(initialData.street);
         setLocality(initialData.locality);
@@ -99,8 +123,19 @@ function AddressInput({ value, onChange, onKeyDown, }) {
         setPin(initialData.pin);
         setState(initialData.state);
         setCountry(initialData.country);
-    }, [initialData]);
-    const handleFieldChange = (updatedFlat, updatedStreet, updatedLocality, updatedLandmark, updatedCity, updatedPin, updatedState, updatedCountry = country) => {
+        latestFieldsRef.current = { ...initialData };
+    }, [value, initialData]);
+    const handleFieldChange = (updatedFlat, updatedStreet, updatedLocality, updatedLandmark, updatedCity, updatedPin, updatedState, updatedCountry = latestFieldsRef.current.country) => {
+        latestFieldsRef.current = {
+            flat: updatedFlat,
+            street: updatedStreet,
+            locality: updatedLocality,
+            landmark: updatedLandmark,
+            city: updatedCity,
+            pin: updatedPin,
+            state: updatedState,
+            country: updatedCountry,
+        };
         const cityTrim = updatedCity.trim();
         const pinTrim = updatedPin.trim();
         let cityPin = "";
@@ -122,6 +157,7 @@ function AddressInput({ value, onChange, onKeyDown, }) {
             updatedState.trim(),
             (addressCountry ?? updatedCountry).trim(),
         ].join("\n");
+        lastEmittedRef.current = compiled;
         onChange(compiled);
     };
     (0, react_1.useEffect)(() => {
@@ -141,7 +177,8 @@ function AddressInput({ value, onChange, onKeyDown, }) {
                 setCity(res.city);
                 setState(res.state);
                 setIsReadOnlyFields(true);
-                handleFieldChange(flat, street, locality, landmark, res.city, pin, res.state, country);
+                const latest = latestFieldsRef.current;
+                handleFieldChange(latest.flat, latest.street, latest.locality, latest.landmark, res.city, pin, res.state, latest.country);
             }
             else {
                 setSuggestions([]);

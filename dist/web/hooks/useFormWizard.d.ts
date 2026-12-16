@@ -1,23 +1,9 @@
-import type { SchemaConfig, ModuleConfig, FormEngineProps, SerializableFormState, CalculationFunction, Locale, TypeformTranslations } from "../../core/types";
-export interface UseFormWizardArgs {
-    initialState?: SerializableFormState;
-    onStateChange?: (state: SerializableFormState) => void;
-    onComplete?: FormEngineProps["onComplete"];
-    schema: SchemaConfig;
-    calculationsRegistry?: Record<string, CalculationFunction>;
-    validatorsRegistry?: Record<string, (value: any) => boolean>;
-    source?: string;
-    lang: Locale;
-    skipReview?: boolean;
-    skipTerms?: boolean;
-    translations: TypeformTranslations;
-    user?: any;
-    authLoading?: boolean;
-    initialModuleKey?: string | null;
-}
-export declare function useFormWizard({ initialState, onStateChange, onComplete, schema, calculationsRegistry, validatorsRegistry, lang, skipReview, skipTerms, translations, user, authLoading, initialModuleKey, }: UseFormWizardArgs): {
-    user: any;
-    authLoading: boolean;
+import { type UseFormWizardCoreArgs } from "../../core/useFormWizardCore";
+export type UseFormWizardArgs = UseFormWizardCoreArgs;
+export declare function useFormWizard(args: UseFormWizardArgs): {
+    displayedTotal: number;
+    isWiggling: boolean;
+    handleKeyDown: (e: React.KeyboardEvent) => void;
     activeModule: string | null;
     setActiveModule: import("react").Dispatch<import("react").SetStateAction<string | null>>;
     formStatus: "editing" | "reviewing" | "submitting" | "submitted";
@@ -30,18 +16,17 @@ export declare function useFormWizard({ initialState, onStateChange, onComplete,
     referenceId: string;
     showTermsModal: boolean;
     setShowTermsModal: import("react").Dispatch<import("react").SetStateAction<boolean>>;
-    moduleConfig: ModuleConfig | null;
+    isSubmitting: boolean;
+    moduleConfig: import("../..").ModuleConfig | null;
     answers: {
         [x: string]: any;
     };
     currentStepKey: string;
-    currentField: import("../../core/types").FieldConfig | null;
-    currentOptions: import("../../core/types").OptionConfig[];
+    currentField: import("../..").FieldConfig | null;
+    currentOptions: import("../..").OptionConfig[];
     currentLabel: string;
     currentDescription: string | undefined;
     progressPercent: number;
-    displayedTotal: number;
-    isWiggling: boolean;
     activeSteps: string[];
     nonDeferredSteps: string[];
     handleModuleOpen: (moduleKey: string) => void;
@@ -53,7 +38,6 @@ export declare function useFormWizard({ initialState, onStateChange, onComplete,
     handleAnswerChange: (value: any) => void;
     handleUploadLater: () => void;
     handleAutoAdvance: () => void;
-    handleKeyDown: (e: React.KeyboardEvent) => void;
     resolveLabel: (key: string, value: any) => string;
 };
 //# sourceMappingURL=useFormWizard.d.ts.map

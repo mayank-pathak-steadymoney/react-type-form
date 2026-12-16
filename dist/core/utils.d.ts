@@ -1,4 +1,4 @@
-import type { FieldConfig, OptionConfig, DisplayConfig, LocaleLable, Locale, FormCompleteResult, TypeformTranslations } from "./types";
+import type { FieldConfig, OptionConfig, DisplayConfig, SchemaConfig, LocaleLabel, Locale, FormCompleteResult, TypeformTranslations } from "./types";
 /**
  * Resolve a field's selectable options.
  *
@@ -12,9 +12,28 @@ export declare function resolveOptions(field: FieldConfig, sharedOptions?: Recor
  */
 export declare function getLocalizedText(value: any, lang?: Locale): string;
 /**
- * Helper to generate a complete LocaleLable object for configured locales.
+ * Helper to generate a complete LocaleLabel object for configured locales.
  */
-export declare function createLocaleLabel(enValue?: string, locales?: Locale[], existing?: Partial<LocaleLable>): LocaleLable;
+export declare function createLocaleLabel(enValue?: string, locales?: Locale[], existing?: Partial<LocaleLabel>): LocaleLabel;
+/**
+ * Normalize a single field value (e.g. uppercasing fields with `autoCapitalize: "characters"`).
+ */
+export declare function normalizeFieldValue(field: FieldConfig | null | undefined, value: any): any;
+/**
+ * Normalize all answers for a given module (preserving object identity when unchanged).
+ */
+export declare function normalizeAnswersForModule(schema: SchemaConfig, moduleKey: string | null, answers: Record<string, any>): Record<string, any>;
+/**
+ * Detect card network metadata from a card number string.
+ */
+export declare function detectCardNetwork(value: string): {
+    name: string;
+    icon: string;
+} | null;
+/**
+ * Validate external/relative help URLs before rendering links or launching URLs.
+ */
+export declare function sanitizeHelpUrl(url: string): string | null;
 export interface NormalizedSubmitResult {
     ok: boolean;
     referenceId: string;
@@ -26,10 +45,10 @@ export interface NormalizedSubmitResult {
  */
 export declare function normalizeSubmitResult(result: FormCompleteResult): NormalizedSubmitResult;
 /**
- * Extract an actionable error message from a thrown submission error.
- * Throws explicitly if the error has no message.
+ * Extract an actionable error message from a thrown or rejected submission error.
+ * Never throws so callers inside async `catch` blocks always receive a safe string.
  */
-export declare function extractErrorMessage(error: unknown): string;
+export declare function extractErrorMessage(error: unknown, fallbackMessage?: string): string;
 /**
  * Validate at the form boundary that all required translation keys are provided.
  */

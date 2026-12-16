@@ -9,9 +9,8 @@ export interface ServiceCardProps {
   isActive?: boolean;
   icon?: ReactNode;
   onClick?: () => void;
-  onLoginRequired?: (moduleKey?: string) => void;
+  onLockedClick?: (moduleKey?: string) => void;
   moduleKey?: string;
-  source?: string;
 }
 
 export default function ServiceCard({
@@ -20,46 +19,34 @@ export default function ServiceCard({
   isActive = false,
   icon,
   onClick,
-  onLoginRequired,
+  onLockedClick,
   moduleKey,
 }: ServiceCardProps) {
-  const { t, user, authLoading } = useTypeformWeb();
+  const { t, isModuleLocked, isModuleAccessLoading, lockedActionLabel } =
+    useTypeformWeb();
+
+  const isLocked = Boolean(isModuleLocked && onLockedClick);
 
   const handleCardClick = (e: React.MouseEvent) => {
-    if (authLoading) {
+    if (isModuleAccessLoading) {
       e.preventDefault();
       return;
     }
 
-    if (!user && onLoginRequired) {
+    if (isLocked) {
       e.preventDefault();
-      onLoginRequired(moduleKey);
+      onLockedClick?.(moduleKey);
     } else {
       onClick?.();
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      if (authLoading) return;
-
-      if (!user && onLoginRequired) {
-        onLoginRequired(moduleKey);
-      } else {
-        onClick?.();
-      }
-    }
-  };
-
-  const loginToProceedLabel = t.loginToProceed;
+  const lockedLabel = lockedActionLabel ?? t.loginToProceed;
 
   return (
     <button
       type="button"
-      tabIndex={0}
       onClick={handleCardClick}
-      onKeyDown={handleKeyDown}
       className={`group relative flex flex-row items-center gap-4 p-5 sm:p-6 rounded-2xl border transition-all duration-300 bg-theme-primary/[0.04] backdrop-blur-md cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary/70 text-left
         lg:flex-col lg:items-start lg:gap-0 lg:p-8 lg:h-[270px] lg:justify-between
         ${
@@ -100,19 +87,19 @@ export default function ServiceCard({
           {description}
         </p>
 
-        {!user && !authLoading && onLoginRequired && (
+        {!isModuleAccessLoading && isLocked && (
           <div className="mt-3.5 sm:hidden">
             <div className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-xs font-semibold border transition-all duration-300 bg-theme-primary/[0.04] border-theme-primary/[0.15] text-theme-primary/95 group-hover:bg-primary group-hover:border-primary group-hover:text-background group-hover:shadow-[0_0_15px_rgba(var(--primary-rgb),0.3)]">
-              {loginToProceedLabel}
+              {lockedLabel}
               <span className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
             </div>
           </div>
         )}
       </div>
 
-      {authLoading ? (
+      {isModuleAccessLoading ? (
         <div className="shrink-0 lg:self-end lg:mt-3 h-9 w-9 rounded-full bg-theme-primary/[0.04] animate-pulse" />
-      ) : user || !onLoginRequired ? (
+      ) : !isLocked ? (
         <div
           className="shrink-0 group-hover:scale-105 transition-transform duration-300 lg:self-end lg:mt-3"
           aria-hidden="true"
@@ -132,7 +119,7 @@ export default function ServiceCard({
       ) : (
         <div className="hidden sm:block shrink-0 lg:self-end lg:mt-3">
           <div className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-xs font-semibold border transition-all duration-300 bg-theme-primary/[0.04] border-theme-primary/[0.15] text-theme-primary/95 group-hover:bg-primary group-hover:border-primary group-hover:text-background group-hover:shadow-[0_0_15px_rgba(var(--primary-rgb),0.3)]">
-            {loginToProceedLabel}
+            {lockedLabel}
             <span className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
           </div>
         </div>

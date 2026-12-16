@@ -2,15 +2,16 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.resolveCalculatedValues = resolveCalculatedValues;
 exports.resolveDescriptions = resolveDescriptions;
+const visibility_1 = require("./visibility");
 /**
  * Multi-pass (3-pass) resolution of calculated field values.
- * Handles dependency chains without infinite loops.
+ * Handles dependency chains without infinite loops while ignoring currently hidden inputs.
  */
 function resolveCalculatedValues(moduleConfig, userAnswers, calculationsRegistry = {}) {
     if (!moduleConfig)
         return {};
     const computed = {};
-    const allValues = { ...userAnswers };
+    const allValues = (0, visibility_1.filterVisibleAnswers)(moduleConfig, userAnswers);
     for (let pass = 0; pass < 3; pass++) {
         for (const [key, field] of Object.entries(moduleConfig.fields)) {
             if (!field.calculation)

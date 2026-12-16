@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect, useCallback } from "react";
 import type { FieldConfig, Locale } from "../../core/types";
-import { getLocalizedText } from "../../core/utils";
+import { getLocalizedText, detectCardNetwork } from "../../core/utils";
 import { useTypeformWeb } from "../context";
 
 export interface CardInputProps {
@@ -36,30 +36,6 @@ function formatCardNumber(
   return { formatted, cursor };
 }
 
-function detectCardNetwork(
-  value: string
-): { name: string; icon: string } | null {
-  const d = value.replace(/\s/g, "");
-  if (d.length === 0) return null;
-
-  const n2 = parseInt(d.slice(0, 2), 10);
-  const n4 = parseInt(d.slice(0, 4), 10);
-  const n6 = parseInt(d.slice(0, 6), 10);
-
-  if (n2 === 34 || n2 === 37) return { name: "Amex", icon: "AMEX" };
-  if (d[0] === "4") return { name: "Visa", icon: "VISA" };
-  if ((n2 >= 51 && n2 <= 55) || (n4 >= 2221 && n4 <= 2720))
-    return { name: "Mastercard", icon: "MC" };
-  if (n4 === 6011 || n2 === 65 || (n2 >= 64 && n2 <= 64) || (n6 >= 622126 && n6 <= 622925))
-    return { name: "Discover", icon: "DISC" };
-  if (n2 === 60 || n2 === 65 || n2 === 81 || n2 === 82 || d.startsWith("508"))
-    return { name: "RuPay", icon: "RUPAY" };
-  if (n2 === 36 || n2 === 38 || (parseInt(d.slice(0, 3), 10) >= 300 && parseInt(d.slice(0, 3), 10) <= 305))
-    return { name: "Diners Club", icon: "DC" };
-
-  return null;
-}
-
 export default function CardInput({
   field,
   value,
@@ -70,9 +46,11 @@ export default function CardInput({
   const { t } = useTypeformWeb();
   const cardInputRef = useRef<HTMLInputElement>(null);
   const cardCursorRef = useRef<number>(0);
+  const shouldRestoreCursorRef = useRef<boolean>(false);
 
   useEffect(() => {
-    if (cardInputRef.current) {
+    if (shouldRestoreCursorRef.current && cardInputRef.current) {
+      shouldRestoreCursorRef.current = false;
       cardInputRef.current.setSelectionRange(
         cardCursorRef.current,
         cardCursorRef.current
@@ -91,6 +69,7 @@ export default function CardInput({
       const cursor = e.target.selectionStart ?? e.target.value.length;
       const result = formatCardNumber(e.target.value, cursor);
       cardCursorRef.current = result.cursor;
+      shouldRestoreCursorRef.current = true;
       onChange(result.formatted);
     },
     [onChange]
@@ -103,6 +82,7 @@ export default function CardInput({
     cardDigits.slice(4, 8),
     cardDigits.slice(8, 12),
     cardDigits.slice(12, 16),
+    ...(cardDigits.length > 16 ? [cardDigits.slice(16, 19)] : []),
   ];
 
   const enterCardNumberLabel = t.enterCardNumber;
@@ -172,9 +152,9 @@ export default function CardInput({
 
       <div className="space-y-2">
         <div className="flex gap-1 h-[3px] rounded-full overflow-hidden">
-          {[0, 1, 2, 3].map((i) => {
-            const segLen = cardSegments[i]?.length ?? 0;
-            const fill = Math.min(segLen / 4, 1);
+          {cardSegments.map((seg, i) => {
+            const targetLen = i === 4 ? 3 : 4;
+            const fill = Math.min(seg.length / targetLen, 1);
             return (
               <div key={i} className="flex-1 bg-theme-primary/[0.04] rounded-full overflow-hidden">
                 <div
@@ -201,7 +181,7 @@ export default function CardInput({
               cardDigits.length >= 13 ? "text-primary-light/60" : "text-theme-primary/25"
             }`}
           >
-            {cardDigits.length} / 16
+            {cardDigits.length} / {cardDigits.length > 16 ? 19 : 16}
           </span>
         </div>
       </div>

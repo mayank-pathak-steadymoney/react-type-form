@@ -6,12 +6,16 @@ import {
   TouchableOpacity,
   ScrollView,
 } from "react-native";
-import type { SuccessScreenConfig, Locale } from "../core/types";
+import type { SuccessScreenConfig, ModuleConfig, Locale } from "../core/types";
 import { getLocalizedText, formatDisplayValue } from "../core/utils";
+import { resolveReceiptFields, parseIteratedKey } from "../core/visibility";
 import { useTypeformNative } from "./context";
 
 export interface NativeReceiptScreenProps {
   config: SuccessScreenConfig;
+  moduleConfig?: ModuleConfig | null;
+  activeSteps?: string[];
+  requestedFields?: string[];
   answers: Record<string, any>;
   resolveLabel: (key: string, value: any) => string;
   referenceId: string;
@@ -21,6 +25,9 @@ export interface NativeReceiptScreenProps {
 
 export default function ReceiptScreen({
   config,
+  moduleConfig,
+  activeSteps,
+  requestedFields,
   answers,
   resolveLabel,
   referenceId,
@@ -32,6 +39,13 @@ export default function ReceiptScreen({
   const refIdLabel = translations.refId;
   const receiptSummaryTitle = translations.receiptSummaryTitle;
   const doneAndCloseLabel = translations.doneAndClose;
+  const isScopedSubmission = Boolean(requestedFields && requestedFields.length > 0);
+  const receiptRows = resolveReceiptFields({
+    configFields: config.receiptFields,
+    requestedFields,
+    activeSteps,
+    moduleConfig,
+  });
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -62,26 +76,27 @@ export default function ReceiptScreen({
           {receiptSummaryTitle}
         </Text>
 
-        {config.receiptFields.map((rf) => {
+        {receiptRows.map((rf) => {
           const val = answers[rf.key];
           if (val === null || val === undefined || val === "") return null;
 
           return (
             <View key={rf.key} style={[styles.row, { borderBottomColor: theme.border }]}>
               <Text style={[styles.rowLabel, { color: theme.textMuted }]}>
-                {getLocalizedText(rf.label, lang)}
+                {getLocalizedText(rf.label, lang).replace(/:$/, "").trim()}
               </Text>
               <Text style={[styles.rowValue, { color: theme.text }]}>
-                {formatDisplayValue(val, rf.display, lang, answers, resolveLabel, rf.key, undefined, {
-                  currencyFractionDigits: 0,
+                {formatDisplayValue(val, rf.display, lang, answers, resolveLabel, rf.key, rf.fieldType, {
+                  currencyFractionDigits: 2,
                   rateDecimals: 4,
+                  numberFractionDigits: 2,
                 })}
               </Text>
             </View>
           );
         })}
 
-        {config.repeatableSegmentReceipts?.map((segReceipt) => {
+        {!isScopedSubmission && config.repeatableSegmentReceipts?.map((segReceipt) => {
           const iterations: Record<string, any>[] =
             answers[`__rs_${segReceipt.segmentKey}`] ?? [];
           if (iterations.length === 0) return null;
@@ -94,16 +109,20 @@ export default function ReceiptScreen({
               {segReceipt.fields.map((rf) => {
                 const val = iterData[rf.key];
                 if (val === null || val === undefined || val === "") return null;
+                const { baseKey } = parseIteratedKey(rf.key);
+                const fieldType = moduleConfig?.fields[baseKey]?.type;
+                const mergedAnswers = { ...answers, ...iterData };
 
                 return (
                   <View key={rf.key} style={[styles.row, { borderBottomColor: theme.border }]}>
                     <Text style={[styles.rowLabel, { color: theme.textMuted }]}>
-                      {getLocalizedText(rf.label, lang)}
+                      {getLocalizedText(rf.label, lang).replace(/:$/, "").trim()}
                     </Text>
                     <Text style={[styles.rowValue, { color: theme.text }]}>
-                      {formatDisplayValue(val, rf.display, lang, iterData, resolveLabel, rf.key, undefined, {
-                        currencyFractionDigits: 0,
+                      {formatDisplayValue(val, rf.display, lang, mergedAnswers, resolveLabel, rf.key, fieldType, {
+                        currencyFractionDigits: 2,
                         rateDecimals: 4,
+                        numberFractionDigits: 2,
                       })}
                     </Text>
                   </View>

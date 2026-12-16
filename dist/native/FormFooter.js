@@ -21,6 +21,7 @@ function FormFooter({ isEditingFromReview, currentStepIndex, progressPercent, cu
                                 .replace("{total}", String(activeStepsLength)) }), (0, jsx_runtime_1.jsxs)(react_native_1.Text, { style: [styles.stepSubtitle, { color: theme.textMuted }], numberOfLines: 1, children: [progressPercent, "% ", completeLabel] })] })) }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.rightContainer, children: [currentFieldType === "upload" &&
                         nonDeferredStepsLength !== undefined &&
                         currentStepIndex < nonDeferredStepsLength &&
+                        currentStepIndex < activeStepsLength - 1 &&
                         onUploadLater && ((0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { style: [
                             styles.uploadLaterButton,
                             {

@@ -1,9 +1,9 @@
 export type Locale = string;
 
-export type LocaleLable = Record<string, string>;
+export type LocaleLabel = Record<string, string>;
 
 export interface SchemaConfig {
-  title: LocaleLable;
+  title: LocaleLabel;
   sharedOptions?: Record<string, OptionConfig[]>;
   modules: Record<string, ModuleConfig>;
   loaderScreen: LoaderScreen;
@@ -39,6 +39,10 @@ export interface RepeatableSegmentConfig {
   maxIterations?: number;
   isFirstIterationMandatory?: boolean;
   optionalForSubsequentIterations?: string[];
+  /** When true, omits the `[segmentLabel #1]` prefix on the first iteration. */
+  omitFirstIterationLabel?: boolean;
+  /** Optional localized prefix prepended on iterations > 0 (e.g., "Co-Applicant"). */
+  subsequentIterationLabelPrefix?: LocaleLabel;
 }
 
 /** Receipt configuration for a repeatable segment's iterations. */
@@ -46,23 +50,23 @@ export interface RepeatableSegmentReceiptConfig {
   /** The segment key this config is for */
   segmentKey: string;
   /** Human-readable label for the group (e.g., "Existing Loan") */
-  iterationLabel: LocaleLable;
+  iterationLabel: LocaleLabel;
   /** Fields to show per iteration */
   fields: Array<{
     key: string;
-    label: LocaleLable;
+    label: LocaleLabel;
     display?: DisplayConfig;
   }>;
 }
 
 export interface LoaderScreen {
-  title: LocaleLable;
-  description: LocaleLable;
+  title: LocaleLabel;
+  description: LocaleLabel;
 }
 
 export interface ModuleConfig {
-  title: LocaleLable;
-  subtitle: LocaleLable;
+  title: LocaleLabel;
+  subtitle: LocaleLabel;
   steps: StepEntry[];
   fields: Record<string, FieldConfig>;
   submission: SubmissionConfig;
@@ -71,7 +75,7 @@ export interface ModuleConfig {
 }
 
 export interface OptionConfig {
-  label: LocaleLable;
+  label: LocaleLabel;
   value: any;
   data?: any;
 }
@@ -88,11 +92,11 @@ export interface FieldConfig {
     | "upload"
     | "date"
     | "address";
-  label: LocaleLable;
-  hint?: LocaleLable;
-  helpUrl?: LocaleLable;
-  description?: LocaleLable | CalculationConfig;
-  placeholder?: LocaleLable;
+  label: LocaleLabel;
+  hint?: LocaleLabel;
+  helpUrl?: LocaleLabel;
+  description?: LocaleLabel | CalculationConfig;
+  placeholder?: LocaleLabel;
   options?: OptionConfig[];
   optionsSource?: string;
   autoAdvance?: boolean;
@@ -101,6 +105,8 @@ export interface FieldConfig {
   calculation?: CalculationConfig;
   validation?: ValidationConfig;
   autoCapitalize?: "none" | "sentences" | "words" | "characters";
+  /** Optional initial calendar year for date pickers when no value is entered yet. */
+  defaultYear?: number;
 }
 
 // ─── Visibility Types ────────────────────────────────────────────────────────
@@ -122,6 +128,10 @@ export interface DisplayConfig {
   format: "currency" | "rate" | "number" | "text";
   currencyCode?: string;
   quoteCurrencyCode?: string;
+  baseCurrencyCode?: string;
+  baseCurrencyField?: string;
+  prefix?: LocaleLabel;
+  prefixField?: string;
   numberLocale?: string;
 }
 
@@ -134,8 +144,9 @@ export interface ValidationConfig {
   pattern?: string;
   maxFileSize?: number;
   maxFiles?: number;
+  accept?: string[];
   customValidator?: string;
-  message?: Record<string, string | LocaleLable>;
+  message?: Record<string, string | LocaleLabel>;
 }
 
 // ─── Calculation Types ───────────────────────────────────────────────────────
@@ -155,12 +166,12 @@ export interface SubmissionConfig {
 }
 
 export interface SuccessScreenConfig {
-  title: LocaleLable;
-  subtitle?: LocaleLable;
-  disclaimer?: LocaleLable;
+  title: LocaleLabel;
+  subtitle?: LocaleLabel;
+  disclaimer?: LocaleLabel;
   receiptFields: Array<{
     key: string;
-    label: LocaleLable;
+    label: LocaleLabel;
     display?: DisplayConfig;
   }>;
   /** Receipt configs for repeatable segments (renders iterations as grouped rows) */
@@ -249,8 +260,20 @@ export interface TypeformTranslations {
   statePlaceholder: string;
   country: string;
   countryPlaceholder: string;
+  submissionFailed?: string;
   validation: TypeformValidationTranslations;
 }
+
+export interface UploadedFile {
+  name: string;
+  size: number;
+  type: string;
+  base64?: string;
+  uri?: string;
+  url?: string;
+}
+
+export type FileUploadHandler = (field: FieldConfig) => Promise<UploadedFile[]>;
 
 export interface PostalLookupResult {
   city: string;
@@ -282,13 +305,21 @@ export interface FormEngineProps {
   requestedFields?: string[];
   calculationsRegistry?: Record<string, CalculationFunction>;
   validatorsRegistry?: Record<string, (value: any) => boolean>;
-  source?: string;
   lang: Locale;
+  initialModuleKey?: string | null;
   dialogOnly?: boolean;
   skipReview?: boolean;
   skipTerms?: boolean;
+  hideCloseButton?: boolean;
+  onClose?: () => void;
   contextBanner?: any;
   translations: TypeformTranslations;
   postalLookup?: PostalLookupHandler;
   addressCountry?: string;
+  fileUploadHandler?: FileUploadHandler;
+  isModuleLocked?: boolean;
+  isModuleAccessLoading?: boolean;
+  onLockedModuleClick?: (moduleKey?: string) => void;
+  lockedActionLabel?: string;
+  onOpenUrl?: (url: string) => void;
 }

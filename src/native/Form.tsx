@@ -1,12 +1,14 @@
-import React, { useMemo } from "react";
+import React from "react";
 import {
   StyleSheet,
   View,
+  Text,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import ServiceCard from "./ServiceCard";
 import FormHeader from "./FormHeader";
 import FormFooter from "./FormFooter";
 import QuestionRenderer from "./QuestionRenderer";
@@ -15,20 +17,18 @@ import ReceiptScreen from "./ReceiptScreen";
 import SubmittingScreen from "./SubmittingScreen";
 import TermsModal from "./TermsModal";
 import { useFormWizard } from "./hooks/useFormWizard";
-import { TypeformNativeContext, FileUploadHandler } from "./context";
+import { TypeformNativeContext } from "./context";
 import { DEFAULT_TYPEFORM_THEME, TypeformTheme } from "./theme";
 import type { FormEngineProps } from "../core/types";
 import { getLocalizedText, assertTranslations } from "../core/utils";
+import { filterVisibleAnswers } from "../core/visibility";
 import { useSchema } from "../core/schema";
 
 export interface NativeFormProps extends FormEngineProps {
   termsText?: string | null;
   termsError?: string | null;
-  initialModuleKey?: string | null;
   theme?: Partial<TypeformTheme>;
-  onClose?: () => void;
   logo?: React.ReactNode;
-  fileUploadHandler?: FileUploadHandler;
 }
 
 export default function Form({
@@ -39,20 +39,27 @@ export default function Form({
   requestedFields,
   calculationsRegistry = {},
   validatorsRegistry = {},
-  source,
   lang,
+  dialogOnly = false,
   skipReview = false,
   skipTerms = false,
+  contextBanner,
   translations,
   termsText,
   termsError,
   initialModuleKey,
   theme: customTheme,
+  hideCloseButton = false,
   onClose,
   logo,
   fileUploadHandler,
   postalLookup,
   addressCountry,
+  isModuleLocked = false,
+  isModuleAccessLoading = false,
+  onLockedModuleClick,
+  lockedActionLabel,
+  onOpenUrl,
 }: NativeFormProps) {
   assertTranslations(translations);
   const schema = useSchema(rawSchema, requestedFields);
@@ -64,12 +71,14 @@ export default function Form({
     schema,
     calculationsRegistry,
     validatorsRegistry,
-    source,
     lang,
     skipReview,
     skipTerms,
     translations,
     initialModuleKey,
+    dialogOnly,
+    isModuleLocked,
+    isModuleAccessLoading,
   });
 
   const mergedTheme: TypeformTheme = {
@@ -82,6 +91,14 @@ export default function Form({
     onClose?.();
   };
 
+  const handleFieldSubmitEditing = () => {
+    if (wizard.isEditingFromReview) {
+      wizard.handleSaveAndReturn();
+    } else {
+      wizard.handleNext();
+    }
+  };
+
   const contextValue = {
     translations,
     lang,
@@ -89,6 +106,10 @@ export default function Form({
     fileUploadHandler,
     postalLookup,
     addressCountry,
+    isModuleLocked,
+    isModuleAccessLoading,
+    lockedActionLabel,
+    onOpenUrl,
   };
 
   return (
@@ -105,21 +126,23 @@ export default function Form({
           >
             {wizard.activeModule && wizard.moduleConfig ? (
               <View style={styles.contentContainer}>
+                {contextBanner ?? null}
+
                 <FormHeader
                   progressPercent={wizard.progressPercent}
                   onClose={handleDismiss}
                   logo={logo}
                   title={getLocalizedText(wizard.moduleConfig?.title || schema.title, lang)}
+                  hideCloseButton={hideCloseButton}
                 />
 
-                <ScrollView
-                  style={styles.scrollArea}
-                  contentContainerStyle={styles.scrollContent}
-                  keyboardShouldPersistTaps="handled"
-                >
-                  {wizard.formStatus === "editing" &&
-                    wizard.currentField &&
-                    wizard.currentStepKey && (
+                {wizard.formStatus === "editing" && (
+                  <ScrollView
+                    style={styles.scrollArea}
+                    contentContainerStyle={styles.scrollContent}
+                    keyboardShouldPersistTaps="handled"
+                  >
+                    {wizard.currentField && wizard.currentStepKey && (
                       <QuestionRenderer
                         field={wizard.currentField}
                         fieldKey={wizard.currentStepKey}
@@ -131,42 +154,50 @@ export default function Form({
                         label={wizard.currentLabel}
                         onChange={wizard.handleAnswerChange}
                         onAutoAdvance={wizard.handleAutoAdvance}
+                        onSubmitEditing={handleFieldSubmitEditing}
                         lang={lang}
                       />
                     )}
+                  </ScrollView>
+                )}
 
-                  {wizard.formStatus === "reviewing" && (
-                    <ReviewScreen
-                      moduleConfig={wizard.moduleConfig}
-                      activeSteps={wizard.activeSteps}
-                      answers={wizard.answers}
-                      resolveLabel={wizard.resolveLabel}
-                      onEditField={wizard.handleEditField}
-                      onSubmit={skipTerms ? wizard.handleSubmit : () => wizard.setShowTermsModal(true)}
-                      onClose={handleDismiss}
-                      lang={lang}
-                      error={wizard.errorMsg}
-                    />
-                  )}
+                {wizard.formStatus === "reviewing" && (
+                  <ReviewScreen
+                    moduleConfig={wizard.moduleConfig}
+                    activeSteps={wizard.activeSteps}
+                    answers={wizard.answers}
+                    resolveLabel={wizard.resolveLabel}
+                    onEditField={wizard.handleEditField}
+                    onSubmit={skipTerms ? wizard.handleSubmit : () => wizard.setShowTermsModal(true)}
+                    onClose={handleDismiss}
+                    lang={lang}
+                    error={wizard.errorMsg}
+                    isSubmitting={wizard.isSubmitting}
+                  />
+                )}
 
-                  {wizard.formStatus === "submitting" && (
+                {wizard.formStatus === "submitting" && (
+                  <View style={styles.centerContainer}>
                     <SubmittingScreen
                       title={getLocalizedText(schema.loaderScreen.title, lang)}
                       description={getLocalizedText(schema.loaderScreen.description, lang)}
                     />
-                  )}
+                  </View>
+                )}
 
-                  {wizard.formStatus === "submitted" && (
-                    <ReceiptScreen
-                      config={wizard.moduleConfig.submission.successScreen}
-                      answers={wizard.answers}
-                      resolveLabel={wizard.resolveLabel}
-                      referenceId={wizard.referenceId}
-                      onClose={handleDismiss}
-                      lang={lang}
-                    />
-                  )}
-                </ScrollView>
+                {wizard.formStatus === "submitted" && (
+                  <ReceiptScreen
+                    config={wizard.moduleConfig.submission.successScreen}
+                    moduleConfig={wizard.moduleConfig}
+                    activeSteps={wizard.activeSteps}
+                    requestedFields={requestedFields}
+                    answers={filterVisibleAnswers(wizard.moduleConfig, wizard.answers)}
+                    resolveLabel={wizard.resolveLabel}
+                    referenceId={wizard.referenceId}
+                    onClose={handleDismiss}
+                    lang={lang}
+                  />
+                )}
 
                 {wizard.formStatus === "editing" && (
                   <FormFooter
@@ -189,6 +220,28 @@ export default function Form({
                   />
                 )}
               </View>
+            ) : !dialogOnly ? (
+              <ScrollView
+                style={styles.scrollArea}
+                contentContainerStyle={styles.launcherContent}
+              >
+                <Text style={[styles.launcherTitle, { color: mergedTheme.primaryLight }]}>
+                  {getLocalizedText(schema.title, lang)}
+                </Text>
+                <View style={styles.launcherList}>
+                  {Object.entries(schema.modules).map(([key, mod]) => (
+                    <ServiceCard
+                      key={key}
+                      moduleKey={key}
+                      title={getLocalizedText(mod.title, lang)}
+                      description={getLocalizedText(mod.subtitle, lang)}
+                      isActive={wizard.activeModule === key}
+                      onClick={() => wizard.handleModuleOpen(key)}
+                      onLockedClick={onLockedModuleClick}
+                    />
+                  ))}
+                </View>
+              </ScrollView>
             ) : null}
 
             {!skipTerms && wizard.showTermsModal && (
@@ -196,7 +249,9 @@ export default function Form({
                 visible={wizard.showTermsModal}
                 termsText={termsText}
                 termsError={termsError}
+                isSubmitting={wizard.isSubmitting}
                 onAgree={() => {
+                  if (wizard.isSubmitting) return;
                   wizard.setShowTermsModal(false);
                   wizard.handleSubmit();
                 }}
@@ -228,5 +283,23 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingVertical: 20,
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
+  launcherContent: {
+    paddingHorizontal: 20,
+    paddingVertical: 24,
+  },
+  launcherTitle: {
+    fontSize: 24,
+    fontWeight: "600",
+    marginBottom: 16,
+  },
+  launcherList: {
+    gap: 12,
   },
 });

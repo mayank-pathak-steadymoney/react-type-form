@@ -1,5 +1,5 @@
-import React from "react";
-import { StyleSheet, View, Text } from "react-native";
+import React, { useEffect, useState } from "react";
+import { StyleSheet, View, Text, TouchableOpacity, Linking } from "react-native";
 import TextInput from "./inputs/TextInput";
 import NumericInput from "./inputs/NumericInput";
 import CardInput from "./inputs/CardInput";
@@ -11,7 +11,7 @@ import AddressInput from "./inputs/AddressInput";
 import ReadonlyInput from "./inputs/ReadonlyInput";
 import UploadInput from "./inputs/UploadInput";
 import type { FieldConfig, OptionConfig, Locale } from "../core/types";
-import { getLocalizedText } from "../core/utils";
+import { getLocalizedText, sanitizeHelpUrl } from "../core/utils";
 import { useTypeformNative } from "./context";
 
 export interface NativeQuestionRendererProps {
@@ -25,6 +25,7 @@ export interface NativeQuestionRendererProps {
   label?: string;
   onChange: (value: any) => void;
   onAutoAdvance: () => void;
+  onSubmitEditing?: () => void;
   lang: Locale;
 }
 
@@ -39,17 +40,55 @@ export default function QuestionRenderer({
   label,
   onChange,
   onAutoAdvance,
+  onSubmitEditing,
   lang,
 }: NativeQuestionRendererProps) {
-  const { theme } = useTypeformNative();
+  const { theme, onOpenUrl } = useTypeformNative();
   const displayLabel = label || getLocalizedText(field.label, lang);
+  const safeHelpUrl = sanitizeHelpUrl(getLocalizedText(field.helpUrl, lang));
+  const [showHelp, setShowHelp] = useState(false);
+
+  useEffect(() => {
+    setShowHelp(false);
+    if (!safeHelpUrl) return;
+    const timer = setTimeout(() => {
+      setShowHelp(true);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [fieldKey, value, safeHelpUrl]);
+
+  const handleOpenHelp = () => {
+    if (!safeHelpUrl) return;
+    if (onOpenUrl) {
+      onOpenUrl(safeHelpUrl);
+    } else {
+      void Linking.openURL(safeHelpUrl);
+    }
+  };
 
   return (
     <View key={fieldKey} style={styles.container}>
       {/* Question Title */}
-      <Text style={[styles.title, { color: theme.text }]}>
-        {displayLabel}
-      </Text>
+      <View style={styles.titleRow}>
+        <Text style={[styles.title, { color: theme.text }]}>
+          {displayLabel}
+        </Text>
+        {safeHelpUrl && showHelp ? (
+          <TouchableOpacity
+            onPress={handleOpenHelp}
+            accessibilityLabel="Open help link"
+            style={[
+              styles.helpButton,
+              {
+                borderColor: `${theme.primaryLight}40`,
+                backgroundColor: `${theme.primaryLight}12`,
+              },
+            ]}
+          >
+            <Text style={[styles.helpButtonText, { color: theme.primaryLight }]}>?</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
 
       {/* Description */}
       {resolvedDescription ? (
@@ -102,6 +141,7 @@ export default function QuestionRenderer({
             value={value}
             answers={answers}
             onChange={onChange}
+            onSubmitEditing={onSubmitEditing}
             lang={lang}
           />
         )}
@@ -111,6 +151,7 @@ export default function QuestionRenderer({
             field={field}
             value={value}
             onChange={onChange}
+            onSubmitEditing={onSubmitEditing}
             lang={lang}
           />
         )}
@@ -120,6 +161,7 @@ export default function QuestionRenderer({
             field={field}
             value={value ?? ""}
             onChange={onChange}
+            onSubmitEditing={onSubmitEditing}
             lang={lang}
           />
         )}
@@ -138,6 +180,7 @@ export default function QuestionRenderer({
             field={field}
             value={value}
             onChange={onChange}
+            onSubmitEditing={onSubmitEditing}
             lang={lang}
           />
         )}
@@ -187,11 +230,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
   },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 8,
+  },
   title: {
     fontSize: 22,
     fontWeight: "700",
     textAlign: "center",
-    marginBottom: 8,
+  },
+  helpButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  helpButtonText: {
+    fontSize: 15,
+    fontWeight: "700",
   },
   description: {
     fontSize: 13,

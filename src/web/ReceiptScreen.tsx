@@ -1,12 +1,16 @@
 "use client";
 
 import React from "react";
-import type { Locale, SuccessScreenConfig } from "../core/types";
+import type { Locale, ModuleConfig, SuccessScreenConfig } from "../core/types";
 import { getLocalizedText, formatDisplayValue } from "../core/utils";
+import { resolveReceiptFields, parseIteratedKey } from "../core/visibility";
 import { useTypeformWeb } from "./context";
 
 export interface ReceiptScreenProps {
   config: SuccessScreenConfig;
+  moduleConfig?: ModuleConfig | null;
+  activeSteps?: string[];
+  requestedFields?: string[];
   answers: Record<string, any>;
   resolveLabel: (key: string, value: any) => string;
   referenceId: string;
@@ -16,6 +20,9 @@ export interface ReceiptScreenProps {
 
 export default function ReceiptScreen({
   config,
+  moduleConfig,
+  activeSteps,
+  requestedFields,
   answers,
   resolveLabel,
   referenceId,
@@ -27,6 +34,13 @@ export default function ReceiptScreen({
   const refIdLabel = t.refId;
   const receiptSummaryTitle = t.receiptSummaryTitle;
   const doneAndCloseLabel = t.doneAndClose;
+  const isScopedSubmission = Boolean(requestedFields && requestedFields.length > 0);
+  const receiptRows = resolveReceiptFields({
+    configFields: config.receiptFields,
+    requestedFields,
+    activeSteps,
+    moduleConfig,
+  });
 
   return (
     <div className="animate-slide-up-fade flex flex-col items-center text-center max-w-lg mx-auto space-y-8">
@@ -71,31 +85,43 @@ export default function ReceiptScreen({
           {receiptSummaryTitle}
         </h4>
 
-        {config.receiptFields.map((rf) => {
+        {receiptRows.map((rf) => {
           const val = answers[rf.key];
           if (val === null || val === undefined || val === "") return null;
+          const formattedVal = formatDisplayValue(
+            val,
+            rf.display,
+            lang,
+            answers,
+            resolveLabel,
+            rf.key,
+            rf.fieldType,
+            {
+              currencyFractionDigits: 2,
+              rateDecimals: 4,
+              numberFractionDigits: 2,
+            }
+          );
 
           return (
             <div
               key={rf.key}
               className="grid grid-cols-2 py-1.5 border-b border-primary-light/10"
             >
-              <span className="text-theme-primary/50">{getLocalizedText(rf.label, lang)}</span>
+              <span className="text-theme-primary/50">
+                {getLocalizedText(rf.label, lang).replace(/:$/, "").trim()}
+              </span>
               <span
                 className="text-right text-theme-primary font-medium truncate max-w-[200px]"
-                title={String(val)}
+                title={formattedVal}
               >
-                {formatDisplayValue(val, rf.display, lang, answers, resolveLabel, rf.key, undefined, {
-                  currencyFractionDigits: 2,
-                  rateDecimals: 4,
-                  numberFractionDigits: 2,
-                })}
+                {formattedVal}
               </span>
             </div>
           );
         })}
 
-        {config.repeatableSegmentReceipts?.map((segReceipt) => {
+        {!isScopedSubmission && config.repeatableSegmentReceipts?.map((segReceipt) => {
           const iterations: Record<string, any>[] =
             answers[`__rs_${segReceipt.segmentKey}`] ?? [];
           if (iterations.length === 0) return null;
@@ -108,22 +134,37 @@ export default function ReceiptScreen({
               {segReceipt.fields.map((rf) => {
                 const val = iterData[rf.key];
                 if (val === null || val === undefined || val === "") return null;
+                const { baseKey } = parseIteratedKey(rf.key);
+                const fieldType = moduleConfig?.fields[baseKey]?.type;
+                const mergedAnswers = { ...answers, ...iterData };
+                const formattedVal = formatDisplayValue(
+                  val,
+                  rf.display,
+                  lang,
+                  mergedAnswers,
+                  resolveLabel,
+                  rf.key,
+                  fieldType,
+                  {
+                    currencyFractionDigits: 2,
+                    rateDecimals: 4,
+                    numberFractionDigits: 2,
+                  }
+                );
 
                 return (
                   <div
                     key={rf.key}
                     className="grid grid-cols-2 py-1.5 border-b border-primary-light/10"
                   >
-                    <span className="text-theme-primary/50">{getLocalizedText(rf.label, lang)}</span>
+                    <span className="text-theme-primary/50">
+                      {getLocalizedText(rf.label, lang).replace(/:$/, "").trim()}
+                    </span>
                     <span
                       className="text-right text-theme-primary font-medium truncate max-w-[200px]"
-                      title={String(val)}
+                      title={formattedVal}
                     >
-                      {formatDisplayValue(val, rf.display, lang, iterData, resolveLabel, rf.key, undefined, {
-                        currencyFractionDigits: 2,
-                        rateDecimals: 4,
-                        numberFractionDigits: 2,
-                      })}
+                      {formattedVal}
                     </span>
                   </div>
                 );

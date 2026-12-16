@@ -94,6 +94,7 @@ export default function FormFooter({
         {currentFieldType === "upload" &&
           nonDeferredStepsLength !== undefined &&
           currentStepIndex < nonDeferredStepsLength &&
+          currentStepIndex < activeStepsLength - 1 &&
           onUploadLater && (
             <TouchableOpacity
               style={[

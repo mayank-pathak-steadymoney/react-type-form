@@ -4,22 +4,25 @@ import { useEffect, RefObject } from "react";
 
 export function useFormDialog(
   dialogRef: RefObject<HTMLDialogElement | null>,
-  activeModule: string | null,
-  setActiveModule: (module: string | null) => void
+  isOpen: string | boolean | null,
+  onDismiss: (module: null) => void,
+  onEscapeCancel?: () => boolean
 ) {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (activeModule) {
-      dialog.showModal();
+    if (isOpen) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
       dialog.scrollTop = 0;
-    } else {
+    } else if (dialog.open) {
       dialog.close();
     }
-  }, [activeModule]);
+  }, [dialogRef, isOpen]);
 
   useEffect(() => {
-    if (activeModule) {
+    if (isOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
@@ -27,14 +30,21 @@ export function useFormDialog(
     return () => {
       document.body.style.overflow = "";
     };
-  }, [activeModule]);
+  }, [isOpen]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
+    const handleCancel = (event: Event) => {
+      if (onEscapeCancel && onEscapeCancel()) {
+        event.preventDefault();
+      }
+    };
+    dialog.addEventListener("cancel", handleCancel);
+
     const handleClose = () => {
-      if (activeModule) setActiveModule(null);
+      if (isOpen) onDismiss(null);
     };
     dialog.addEventListener("close", handleClose);
 
@@ -46,7 +56,7 @@ export function useFormDialog(
         event.clientY <= rect.top + rect.height &&
         rect.left <= event.clientX &&
         event.clientX <= rect.left + rect.width;
-      if (!isInside) setActiveModule(null);
+      if (!isInside) onDismiss(null);
     };
     dialog.addEventListener("click", handleBackdropClick);
 
@@ -58,9 +68,10 @@ export function useFormDialog(
     dialog.addEventListener("scroll", handleDialogScroll);
 
     return () => {
+      dialog.removeEventListener("cancel", handleCancel);
       dialog.removeEventListener("close", handleClose);
       dialog.removeEventListener("click", handleBackdropClick);
       dialog.removeEventListener("scroll", handleDialogScroll);
     };
-  }, [activeModule]);
+  }, [dialogRef, isOpen, onDismiss, onEscapeCancel]);
 }

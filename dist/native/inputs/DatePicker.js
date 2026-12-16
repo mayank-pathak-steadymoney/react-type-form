@@ -5,7 +5,7 @@ const jsx_runtime_1 = require("react/jsx-runtime");
 const react_native_1 = require("react-native");
 const utils_1 = require("../../core/utils");
 const context_1 = require("../context");
-function DatePicker({ field, value, onChange, lang, }) {
+function DatePicker({ field, value, onChange, onSubmitEditing, returnKeyType = "next", autoFocus = true, lang, }) {
     const { theme, translations } = (0, context_1.useTypeformNative)();
     const handleTextChange = (text) => {
         let raw = text.replace(/[^\d]/g, "");
@@ -26,7 +26,7 @@ function DatePicker({ field, value, onChange, lang, }) {
                     color: theme.text,
                     borderBottomColor: theme.border,
                 },
-            ], placeholder: (0, utils_1.getLocalizedText)(field.placeholder, lang) || translations.datePlaceholder, placeholderTextColor: theme.textMuted, value: value ?? "", onChangeText: handleTextChange, keyboardType: "number-pad", maxLength: 10, textAlign: "center" }) }));
+            ], placeholder: (0, utils_1.getLocalizedText)(field.placeholder, lang) || translations.datePlaceholder, placeholderTextColor: theme.textMuted, value: value ?? "", onChangeText: handleTextChange, onSubmitEditing: onSubmitEditing, returnKeyType: returnKeyType, autoFocus: autoFocus, keyboardType: "number-pad", maxLength: 10, textAlign: "center" }) }));
 }
 const styles = react_native_1.StyleSheet.create({
     container: {

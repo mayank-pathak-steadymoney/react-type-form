@@ -4,21 +4,30 @@ exports.default = ReceiptScreen;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const react_native_1 = require("react-native");
 const utils_1 = require("../core/utils");
+const visibility_1 = require("../core/visibility");
 const context_1 = require("./context");
-function ReceiptScreen({ config, answers, resolveLabel, referenceId, onClose, lang, }) {
+function ReceiptScreen({ config, moduleConfig, activeSteps, requestedFields, answers, resolveLabel, referenceId, onClose, lang, }) {
     const { theme, translations } = (0, context_1.useTypeformNative)();
     const refIdLabel = translations.refId;
     const receiptSummaryTitle = translations.receiptSummaryTitle;
     const doneAndCloseLabel = translations.doneAndClose;
-    return ((0, jsx_runtime_1.jsxs)(react_native_1.ScrollView, { style: styles.container, contentContainerStyle: styles.content, children: [(0, jsx_runtime_1.jsx)(react_native_1.View, { style: [styles.successIcon, { backgroundColor: `${theme.success}20`, borderColor: theme.success }], children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.checkMark, { color: theme.success }], children: "\u2713" }) }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.title, { color: theme.text }], children: (0, utils_1.getLocalizedText)(config.title, lang) }), (0, utils_1.getLocalizedText)(config.subtitle, lang) || referenceId ? ((0, jsx_runtime_1.jsxs)(react_native_1.Text, { style: [styles.subtitle, { color: theme.textSecondary }], children: [(0, utils_1.getLocalizedText)(config.subtitle, lang), referenceId ? ((0, jsx_runtime_1.jsxs)(react_native_1.Text, { style: { fontWeight: "700", color: theme.primaryLight }, children: [(0, utils_1.getLocalizedText)(config.subtitle, lang) ? "\n" : "", refIdLabel, ": ", referenceId] })) : null] })) : null, (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.card, { backgroundColor: theme.cardBackground, borderColor: theme.border }], children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.cardHeader, { color: theme.primaryLight, borderBottomColor: theme.border }], children: receiptSummaryTitle }), config.receiptFields.map((rf) => {
+    const isScopedSubmission = Boolean(requestedFields && requestedFields.length > 0);
+    const receiptRows = (0, visibility_1.resolveReceiptFields)({
+        configFields: config.receiptFields,
+        requestedFields,
+        activeSteps,
+        moduleConfig,
+    });
+    return ((0, jsx_runtime_1.jsxs)(react_native_1.ScrollView, { style: styles.container, contentContainerStyle: styles.content, children: [(0, jsx_runtime_1.jsx)(react_native_1.View, { style: [styles.successIcon, { backgroundColor: `${theme.success}20`, borderColor: theme.success }], children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.checkMark, { color: theme.success }], children: "\u2713" }) }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.title, { color: theme.text }], children: (0, utils_1.getLocalizedText)(config.title, lang) }), (0, utils_1.getLocalizedText)(config.subtitle, lang) || referenceId ? ((0, jsx_runtime_1.jsxs)(react_native_1.Text, { style: [styles.subtitle, { color: theme.textSecondary }], children: [(0, utils_1.getLocalizedText)(config.subtitle, lang), referenceId ? ((0, jsx_runtime_1.jsxs)(react_native_1.Text, { style: { fontWeight: "700", color: theme.primaryLight }, children: [(0, utils_1.getLocalizedText)(config.subtitle, lang) ? "\n" : "", refIdLabel, ": ", referenceId] })) : null] })) : null, (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.card, { backgroundColor: theme.cardBackground, borderColor: theme.border }], children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.cardHeader, { color: theme.primaryLight, borderBottomColor: theme.border }], children: receiptSummaryTitle }), receiptRows.map((rf) => {
                         const val = answers[rf.key];
                         if (val === null || val === undefined || val === "")
                             return null;
-                        return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.row, { borderBottomColor: theme.border }], children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.rowLabel, { color: theme.textMuted }], children: (0, utils_1.getLocalizedText)(rf.label, lang) }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.rowValue, { color: theme.text }], children: (0, utils_1.formatDisplayValue)(val, rf.display, lang, answers, resolveLabel, rf.key, undefined, {
-                                        currencyFractionDigits: 0,
+                        return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.row, { borderBottomColor: theme.border }], children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.rowLabel, { color: theme.textMuted }], children: (0, utils_1.getLocalizedText)(rf.label, lang).replace(/:$/, "").trim() }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.rowValue, { color: theme.text }], children: (0, utils_1.formatDisplayValue)(val, rf.display, lang, answers, resolveLabel, rf.key, rf.fieldType, {
+                                        currencyFractionDigits: 2,
                                         rateDecimals: 4,
+                                        numberFractionDigits: 2,
                                     }) })] }, rf.key));
-                    }), config.repeatableSegmentReceipts?.map((segReceipt) => {
+                    }), !isScopedSubmission && config.repeatableSegmentReceipts?.map((segReceipt) => {
                         const iterations = answers[`__rs_${segReceipt.segmentKey}`] ?? [];
                         if (iterations.length === 0)
                             return null;
@@ -26,9 +35,13 @@ function ReceiptScreen({ config, answers, resolveLabel, referenceId, onClose, la
                                     const val = iterData[rf.key];
                                     if (val === null || val === undefined || val === "")
                                         return null;
-                                    return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.row, { borderBottomColor: theme.border }], children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.rowLabel, { color: theme.textMuted }], children: (0, utils_1.getLocalizedText)(rf.label, lang) }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.rowValue, { color: theme.text }], children: (0, utils_1.formatDisplayValue)(val, rf.display, lang, iterData, resolveLabel, rf.key, undefined, {
-                                                    currencyFractionDigits: 0,
+                                    const { baseKey } = (0, visibility_1.parseIteratedKey)(rf.key);
+                                    const fieldType = moduleConfig?.fields[baseKey]?.type;
+                                    const mergedAnswers = { ...answers, ...iterData };
+                                    return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [styles.row, { borderBottomColor: theme.border }], children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.rowLabel, { color: theme.textMuted }], children: (0, utils_1.getLocalizedText)(rf.label, lang).replace(/:$/, "").trim() }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.rowValue, { color: theme.text }], children: (0, utils_1.formatDisplayValue)(val, rf.display, lang, mergedAnswers, resolveLabel, rf.key, fieldType, {
+                                                    currencyFractionDigits: 2,
                                                     rateDecimals: 4,
+                                                    numberFractionDigits: 2,
                                                 }) })] }, rf.key));
                                 })] }, `${segReceipt.segmentKey}-${iterIdx}`)));
                     })] }), (0, utils_1.getLocalizedText)(config.disclaimer, lang) ? ((0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.disclaimer, { color: theme.textMuted }], children: (0, utils_1.getLocalizedText)(config.disclaimer, lang) })) : null, (0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { style: [styles.closeBtn, { backgroundColor: theme.primary }], onPress: onClose, children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: styles.closeBtnText, children: doneAndCloseLabel }) })] }));

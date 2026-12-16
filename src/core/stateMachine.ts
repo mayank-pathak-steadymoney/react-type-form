@@ -9,20 +9,30 @@ import type {
   Locale,
   TypeformTranslations,
 } from "./types";
-import { getActiveSteps, parseIteratedKey, evaluateVisibility } from "./visibility";
-import { validateField } from "./validation";
+import {
+  getActiveSteps,
+  parseIteratedKey,
+  filterVisibleAnswers,
+  collectRepeatableSegmentData,
+  formatStepLabel,
+  resolveFieldDisplayLabel,
+} from "./visibility";
+import { validateModuleStep } from "./validation";
 import {
   resolveOptions,
-  getLocalizedText,
   normalizeSubmitResult,
   extractErrorMessage,
   assertTranslations,
+  normalizeFieldValue,
+  normalizeAnswersForModule,
 } from "./utils";
 import { resolveCalculatedValues, resolveDescriptions } from "./calculations";
+import { filterSchemaByRequestedFields } from "./schema";
 
 export interface FormStateMachineOptions {
   initialState?: SerializableFormState;
   schema: SchemaConfig;
+  requestedFields?: string[];
   calculationsRegistry?: Record<string, CalculationFunction>;
   validatorsRegistry?: Record<string, (value: any) => boolean>;
   lang: Locale;
@@ -53,13 +63,17 @@ export class FormStateMachine {
   public isEditingFromReview: boolean;
   public referenceId: string;
   public showTermsModal: boolean;
+  public isSubmitting: boolean;
 
   private onStateChange?: (state: SerializableFormState) => void;
   private onComplete?: FormEngineProps["onComplete"];
 
   constructor(options: FormStateMachineOptions) {
     assertTranslations(options.translations);
-    this.schema = options.schema;
+    this.schema = filterSchemaByRequestedFields(
+      options.schema,
+      options.requestedFields
+    );
     this.calculationsRegistry = options.calculationsRegistry || {};
     this.validatorsRegistry = options.validatorsRegistry || {};
     this.lang = options.lang;
@@ -70,14 +84,20 @@ export class FormStateMachine {
     this.onComplete = options.onComplete;
 
     this.activeModule = options.initialState?.activeModule ?? null;
-    this.userAnswers = options.initialState?.answers ?? {};
-    this.skippedUploads = (options.initialState?.answers?.__skippedUploads as string[]) ?? [];
+    this.userAnswers = normalizeAnswersForModule(
+      this.schema,
+      this.activeModule,
+      options.initialState?.answers ?? {}
+    );
+    this.skippedUploads =
+      (options.initialState?.answers?.__skippedUploads as string[]) ?? [];
     this.currentStepIndex = options.initialState?.currentStepIndex ?? 0;
     this.errorMsg = null;
     this.formStatus = "editing";
     this.isEditingFromReview = false;
     this.referenceId = "";
     this.showTermsModal = false;
+    this.isSubmitting = false;
   }
 
   // ── Derived Properties ───────────────────────────────────────────────────
@@ -150,32 +170,12 @@ export class FormStateMachine {
   }
 
   public get currentLabel(): string {
-    if (!this.currentField || !this.currentStepKey) return "";
-    const { baseKey, iteration } = parseIteratedKey(this.currentStepKey);
-
-    if (this.moduleConfig?.repeatableSegments) {
-      for (const [segKey, seg] of Object.entries(this.moduleConfig.repeatableSegments)) {
-        if (seg.steps.includes(baseKey)) {
-          const receiptConfig = this.moduleConfig.submission?.successScreen?.repeatableSegmentReceipts?.find(
-            (r) => r.segmentKey === segKey
-          );
-          const segmentLabel = receiptConfig?.iterationLabel
-            ? getLocalizedText(receiptConfig.iterationLabel, this.lang)
-            : segKey.replace(/([A-Z])/g, " $1").trim();
-
-          if (segKey === "applicants") {
-            if (iteration === 0) {
-              return getLocalizedText(this.currentField.label, this.lang);
-            } else {
-              return `Co-Applicant ${getLocalizedText(this.currentField.label, this.lang)}`;
-            }
-          } else {
-            return `[${segmentLabel} #${iteration + 1}] ${getLocalizedText(this.currentField.label, this.lang)}`;
-          }
-        }
-      }
-    }
-    return getLocalizedText(this.currentField.label, this.lang);
+    return formatStepLabel(
+      this.moduleConfig,
+      this.currentStepKey,
+      this.currentField,
+      this.lang
+    );
   }
 
   public get currentDescription(): string | undefined {
@@ -205,6 +205,7 @@ export class FormStateMachine {
     this.referenceId = "";
     this.isEditingFromReview = false;
     this.showTermsModal = false;
+    this.isSubmitting = false;
     this.notifyStateChange();
   }
 
@@ -215,15 +216,23 @@ export class FormStateMachine {
 
   public setAnswer(value: any): void {
     if (!this.currentStepKey) return;
-    this.userAnswers = { ...this.userAnswers, [this.currentStepKey]: value };
+    const normalized = normalizeFieldValue(this.currentField, value);
+    this.userAnswers = { ...this.userAnswers, [this.currentStepKey]: normalized };
     this.errorMsg = null;
-    this.cleanStaleAnswers();
     this.notifyStateChange();
   }
 
   public uploadLater(): void {
     if (!this.currentStepKey || this.currentField?.type !== "upload") return;
-    const nextSkipped = [...this.skippedUploads, this.currentStepKey];
+    if (
+      this.currentStepIndex >= this.nonDeferredSteps.length ||
+      this.currentStepIndex >= this.activeSteps.length - 1
+    ) {
+      return;
+    }
+    const nextSkipped = this.skippedUploads.includes(this.currentStepKey)
+      ? this.skippedUploads
+      : [...this.skippedUploads, this.currentStepKey];
     this.skippedUploads = nextSkipped;
     this.userAnswers = {
       ...this.userAnswers,
@@ -263,48 +272,15 @@ export class FormStateMachine {
     this.errorMsg = null;
 
     const value = this.answers[this.currentStepKey];
-
-    if (this.currentField.type === "numeric") {
-      const num = parseFloat(value);
-      if (isNaN(num) || num <= 0) {
-        this.errorMsg = this.translations.validation.positiveNumber;
-        return false;
-      }
-    }
-
-    if (this.currentField.type === "card") {
-      const stripped = String(value ?? "").replace(/\s+/g, "");
-      if (stripped.length === 0 || !/^\d+$/.test(stripped)) {
-        this.errorMsg = this.translations.validation.invalidCardNumber;
-        return false;
-      }
-    }
-
-    const { baseKey, iteration } = parseIteratedKey(this.currentStepKey);
-    let validationConfig = this.currentField.validation;
-
-    let segment = null;
-    if (this.moduleConfig?.repeatableSegments) {
-      for (const seg of Object.values(this.moduleConfig.repeatableSegments)) {
-        if (seg.steps.includes(baseKey)) {
-          segment = seg;
-          break;
-        }
-      }
-    }
-
-    if (iteration > 0 && segment?.optionalForSubsequentIterations?.includes(baseKey)) {
-      validationConfig = { ...validationConfig, required: false };
-    }
-
-    const error = validateField(
-      validationConfig,
+    const error = validateModuleStep({
+      moduleConfig: this.moduleConfig,
+      stepKey: this.currentStepKey,
+      field: this.currentField,
       value,
-      this.validatorsRegistry,
-      this.currentField.type,
-      this.lang,
-      this.translations
-    );
+      validatorsRegistry: this.validatorsRegistry,
+      lang: this.lang,
+      translations: this.translations,
+    });
 
     if (error) {
       this.errorMsg = error;
@@ -314,63 +290,46 @@ export class FormStateMachine {
     return true;
   }
 
+  private syncRepeatableSegments(): void {
+    if (!this.moduleConfig?.repeatableSegments) return;
+    const segData = collectRepeatableSegmentData(
+      this.moduleConfig,
+      this.answers,
+      this.activeSteps
+    );
+    const nextAnswers = { ...this.userAnswers };
+    for (const segKey of Object.keys(this.moduleConfig.repeatableSegments)) {
+      const rsKey = `__rs_${segKey}`;
+      if (segData[rsKey]) {
+        nextAnswers[rsKey] = segData[rsKey];
+      } else {
+        delete nextAnswers[rsKey];
+      }
+    }
+    this.userAnswers = nextAnswers;
+  }
+
   public handleNext(): boolean {
     if (!this.validateCurrentStep()) return false;
     if (!this.currentStepKey) return false;
 
-    const { iteration } = parseIteratedKey(this.currentStepKey);
-
-    // Repeatable Segment collection
-    if (this.moduleConfig?.repeatableSegments) {
-      for (const [segKey, seg] of Object.entries(this.moduleConfig.repeatableSegments)) {
-        const segStepsInIter = this.activeSteps.filter((step) => {
-          const parsed = parseIteratedKey(step);
-          return parsed.iteration === iteration && seg.steps.includes(parsed.baseKey);
-        });
-
-        const lastActiveSegStep = segStepsInIter[segStepsInIter.length - 1];
-
-        if (this.currentStepKey === lastActiveSegStep) {
-          const iterationData: Record<string, any> = {};
-          for (const stepKey of seg.steps) {
-            const suffixedKey = iteration === 0 ? stepKey : `${stepKey}__iter_${iteration}`;
-            if (this.answers[suffixedKey] !== undefined) {
-              iterationData[stepKey] = this.answers[suffixedKey];
-            }
-          }
-
-          const existingIterations = this.userAnswers[`__rs_${segKey}`] ?? [];
-          const newIterations = [...existingIterations];
-
-          if (iteration < newIterations.length) {
-            newIterations[iteration] = iterationData;
-          } else {
-            newIterations.push(iterationData);
-          }
-
-          this.userAnswers = {
-            ...this.userAnswers,
-            [`__rs_${segKey}`]: newIterations,
-          };
-        }
-      }
-    }
+    this.syncRepeatableSegments();
 
     if (this.currentStepIndex < this.activeSteps.length - 1) {
       this.currentStepIndex += 1;
-    } else {
-      if (this.skipReview) {
-        if (this.skipTerms) {
-          this.submit();
-        } else {
-          this.showTermsModal = true;
-        }
+      this.notifyStateChange();
+    } else if (this.skipReview) {
+      if (this.skipTerms) {
+        void this.submit();
       } else {
-        this.formStatus = "reviewing";
+        this.showTermsModal = true;
+        this.notifyStateChange();
       }
+    } else {
+      this.formStatus = "reviewing";
+      this.notifyStateChange();
     }
 
-    this.notifyStateChange();
     return true;
   }
 
@@ -378,43 +337,7 @@ export class FormStateMachine {
     if (!this.validateCurrentStep()) return false;
     if (!this.currentStepKey) return false;
 
-    const { iteration } = parseIteratedKey(this.currentStepKey);
-
-    if (this.moduleConfig?.repeatableSegments) {
-      for (const [segKey, seg] of Object.entries(this.moduleConfig.repeatableSegments)) {
-        const segStepsInIter = this.activeSteps.filter((step) => {
-          const parsed = parseIteratedKey(step);
-          return parsed.iteration === iteration && seg.steps.includes(parsed.baseKey);
-        });
-
-        const lastActiveSegStep = segStepsInIter[segStepsInIter.length - 1];
-
-        if (this.currentStepKey === lastActiveSegStep) {
-          const iterationData: Record<string, any> = {};
-          for (const stepKey of seg.steps) {
-            const suffixedKey = iteration === 0 ? stepKey : `${stepKey}__iter_${iteration}`;
-            if (this.answers[suffixedKey] !== undefined) {
-              iterationData[stepKey] = this.answers[suffixedKey];
-            }
-          }
-
-          const existingIterations = this.userAnswers[`__rs_${segKey}`] ?? [];
-          const newIterations = [...existingIterations];
-
-          if (iteration < newIterations.length) {
-            newIterations[iteration] = iterationData;
-          } else {
-            newIterations.push(iterationData);
-          }
-
-          this.userAnswers = {
-            ...this.userAnswers,
-            [`__rs_${segKey}`]: newIterations,
-          };
-        }
-      }
-    }
-
+    this.syncRepeatableSegments();
     this.formStatus = "reviewing";
     this.isEditingFromReview = false;
     this.notifyStateChange();
@@ -422,16 +345,18 @@ export class FormStateMachine {
   }
 
   public async submit(): Promise<void> {
+    if (this.isSubmitting) return;
+    this.isSubmitting = true;
     this.errorMsg = null;
     this.formStatus = "submitting";
     this.notifyStateChange();
 
-    const cleanAnswers = { ...this.answers };
-    delete cleanAnswers.__skippedUploads;
+    const cleanAnswers = filterVisibleAnswers(this.moduleConfig, this.answers);
 
     let payload = cleanAnswers;
     if (this.moduleConfig?.submission.transformRule) {
-      const transform = this.calculationsRegistry[this.moduleConfig.submission.transformRule];
+      const transform =
+        this.calculationsRegistry[this.moduleConfig.submission.transformRule];
       if (transform) payload = transform(cleanAnswers);
     }
 
@@ -440,60 +365,27 @@ export class FormStateMachine {
       if (!outcome.ok) {
         this.errorMsg = outcome.error;
         this.formStatus = this.skipReview ? "editing" : "reviewing";
-        this.notifyStateChange();
         return;
       }
       this.referenceId = outcome.referenceId;
       this.formStatus = "submitted";
-      this.notifyStateChange();
     } catch (error: unknown) {
       this.formStatus = this.skipReview ? "editing" : "reviewing";
-      this.errorMsg = extractErrorMessage(error);
+      this.errorMsg = extractErrorMessage(error, this.translations.submissionFailed);
+    } finally {
+      this.isSubmitting = false;
       this.notifyStateChange();
     }
   }
 
   public resolveLabel(key: string, value: any): string {
-    if (!this.moduleConfig) return String(value ?? "");
-    const { baseKey } = parseIteratedKey(key);
-    const field = this.moduleConfig.fields[baseKey];
-    if (!field) return String(value ?? "");
-
-    if (value && typeof value === "object" && "name" in value) {
-      return value.name;
-    }
-
-    if (
-      field.type === "dropdown" ||
-      field.type === "choice" ||
-      field.type === "tab"
-    ) {
-      const options = resolveOptions(field, this.schema.sharedOptions);
-      const option = options.find((o) => o.value === value);
-      return option ? getLocalizedText(option.label, this.lang) : String(value ?? "");
-    }
-    return String(value ?? "");
-  }
-
-  private cleanStaleAnswers(): void {
-    if (!this.moduleConfig) return;
-    const keysToRemove: string[] = [];
-
-    for (const [key, field] of Object.entries(this.moduleConfig.fields)) {
-      if (
-        field.visibleIf &&
-        !evaluateVisibility(field.visibleIf, this.answers) &&
-        this.userAnswers[key] !== undefined
-      ) {
-        keysToRemove.push(key);
-      }
-    }
-
-    if (keysToRemove.length > 0) {
-      const next = { ...this.userAnswers };
-      keysToRemove.forEach((k) => delete next[k]);
-      this.userAnswers = next;
-    }
+    return resolveFieldDisplayLabel(
+      this.schema,
+      this.moduleConfig,
+      key,
+      value,
+      this.lang
+    );
   }
 
   private notifyStateChange(): void {

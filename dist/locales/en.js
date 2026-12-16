@@ -58,6 +58,7 @@ exports.enTranslations = {
     statePlaceholder: "State",
     country: "Country",
     countryPlaceholder: "Country",
+    submissionFailed: "Submission failed. Please try again.",
     validation: {
         required: "This field is required.",
         min: "Minimum value is {min}.",

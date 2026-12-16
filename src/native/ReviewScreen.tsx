@@ -21,6 +21,7 @@ export interface NativeReviewScreenProps {
   onClose: () => void;
   lang: Locale;
   error?: string | null;
+  isSubmitting?: boolean;
 }
 
 interface ReviewItem {
@@ -55,7 +56,7 @@ function formatReviewValue(
     resolveLabel,
     key,
     field?.type,
-    { currencyFractionDigits: 0, rateDecimals: 4 }
+    { currencyFractionDigits: 0, rateDecimals: 4, numberFractionDigits: 0 }
   );
 }
 
@@ -69,6 +70,7 @@ export default function ReviewScreen({
   onClose,
   lang,
   error,
+  isSubmitting = false,
 }: NativeReviewScreenProps) {
   const { theme, translations } = useTypeformNative();
 
@@ -223,20 +225,25 @@ export default function ReviewScreen({
 
       <View style={styles.actions}>
         <TouchableOpacity
-          style={[styles.cancelBtn, { borderColor: theme.border, backgroundColor: theme.cardBackground }]}
-          onPress={onClose}
-        >
-          <Text style={[styles.cancelBtnText, { color: theme.textSecondary }]}>
-            {cancelAndExitLabel}
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.submitBtn, { backgroundColor: theme.primary }]}
+          style={[
+            styles.submitBtn,
+            { backgroundColor: theme.primary, opacity: isSubmitting ? 0.6 : 1 },
+          ]}
+          disabled={isSubmitting}
           onPress={onSubmit}
         >
           <Text style={styles.submitBtnText}>
             {confirmAndSubmitLabel}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.cancelBtn, { borderColor: theme.border, backgroundColor: theme.cardBackground }]}
+          disabled={isSubmitting}
+          onPress={onClose}
+        >
+          <Text style={[styles.cancelBtnText, { color: theme.textSecondary }]}>
+            {cancelAndExitLabel}
           </Text>
         </TouchableOpacity>
       </View>

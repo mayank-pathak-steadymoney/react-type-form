@@ -5,8 +5,10 @@ const jsx_runtime_1 = require("react/jsx-runtime");
 const react_native_1 = require("react-native");
 const utils_1 = require("../../core/utils");
 const context_1 = require("../context");
-function TextInput({ field, value, onChange, lang, }) {
+function TextInput({ field, value, onChange, onSubmitEditing, returnKeyType = "next", autoFocus = true, lang, }) {
     const { theme } = (0, context_1.useTypeformNative)();
+    const isCharactersUpper = field.autoCapitalize === "characters";
+    const displayValue = value == null ? "" : isCharactersUpper ? String(value).toUpperCase() : String(value);
     let autoCap = "none";
     if (field.autoCapitalize) {
         autoCap = field.autoCapitalize;
@@ -17,13 +19,10 @@ function TextInput({ field, value, onChange, lang, }) {
                 color: theme.text,
                 borderBottomColor: theme.border,
             },
-        ], placeholder: (0, utils_1.getLocalizedText)(field.placeholder, lang), placeholderTextColor: theme.textMuted, value: value ? String(value) : "", onChangeText: (text) => {
-            let val = text;
-            if (field.autoCapitalize === "characters") {
-                val = val.toUpperCase();
-            }
+        ], placeholder: (0, utils_1.getLocalizedText)(field.placeholder, lang), placeholderTextColor: theme.textMuted, value: displayValue, onChangeText: (text) => {
+            const val = isCharactersUpper ? text.toUpperCase() : text;
             onChange(val);
-        }, autoCapitalize: autoCap, maxLength: field.validation?.maxLength, textAlign: "center" }));
+        }, onSubmitEditing: onSubmitEditing, returnKeyType: returnKeyType, autoFocus: autoFocus, autoCapitalize: autoCap, autoCorrect: !isCharactersUpper, maxLength: field.validation?.maxLength, textAlign: "center" }));
 }
 const styles = react_native_1.StyleSheet.create({
     input: {

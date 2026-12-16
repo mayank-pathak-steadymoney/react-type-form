@@ -7,6 +7,7 @@ export interface NativeFormHeaderProps {
   onClose: () => void;
   logo?: ReactNode;
   title?: string;
+  hideCloseButton?: boolean;
 }
 
 export default function FormHeader({
@@ -14,6 +15,7 @@ export default function FormHeader({
   onClose,
   logo,
   title,
+  hideCloseButton = false,
 }: NativeFormHeaderProps) {
   const { theme, translations } = useTypeformNative();
 
@@ -43,13 +45,15 @@ export default function FormHeader({
           </Text>
         )}
 
-        <TouchableOpacity
-          onPress={onClose}
-          style={[styles.closeButton, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}
-          accessibilityLabel="Close form"
-        >
-          <Text style={[styles.closeIcon, { color: theme.textSecondary }]}>✕</Text>
-        </TouchableOpacity>
+        {!hideCloseButton ? (
+          <TouchableOpacity
+            onPress={onClose}
+            style={[styles.closeButton, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}
+            accessibilityLabel="Close form"
+          >
+            <Text style={[styles.closeIcon, { color: theme.textSecondary }]}>✕</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
     </View>
   );

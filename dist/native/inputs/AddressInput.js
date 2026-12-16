@@ -90,7 +90,31 @@ function AddressInput({ value, onChange, }) {
     const [suggestions, setSuggestions] = (0, react_1.useState)([]);
     const [isLoading, setIsLoading] = (0, react_1.useState)(false);
     const [isReadOnlyFields, setIsReadOnlyFields] = (0, react_1.useState)(false);
+    const lastEmittedRef = (0, react_1.useRef)(null);
+    const latestFieldsRef = (0, react_1.useRef)({
+        flat: initialData.flat,
+        street: initialData.street,
+        locality: initialData.locality,
+        landmark: initialData.landmark,
+        city: initialData.city,
+        pin: initialData.pin,
+        state: initialData.state,
+        country: initialData.country,
+    });
+    latestFieldsRef.current = {
+        flat,
+        street,
+        locality,
+        landmark,
+        city,
+        pin,
+        state,
+        country,
+    };
     (0, react_1.useEffect)(() => {
+        if (value === lastEmittedRef.current)
+            return;
+        lastEmittedRef.current = null;
         setFlat(initialData.flat);
         setStreet(initialData.street);
         setLocality(initialData.locality);
@@ -99,8 +123,19 @@ function AddressInput({ value, onChange, }) {
         setPin(initialData.pin);
         setState(initialData.state);
         setCountry(initialData.country);
-    }, [initialData]);
-    const handleFieldChange = (updatedFlat, updatedStreet, updatedLocality, updatedLandmark, updatedCity, updatedPin, updatedState, updatedCountry = country) => {
+        latestFieldsRef.current = { ...initialData };
+    }, [value, initialData]);
+    const handleFieldChange = (updatedFlat, updatedStreet, updatedLocality, updatedLandmark, updatedCity, updatedPin, updatedState, updatedCountry = latestFieldsRef.current.country) => {
+        latestFieldsRef.current = {
+            flat: updatedFlat,
+            street: updatedStreet,
+            locality: updatedLocality,
+            landmark: updatedLandmark,
+            city: updatedCity,
+            pin: updatedPin,
+            state: updatedState,
+            country: updatedCountry,
+        };
         const cityTrim = updatedCity.trim();
         const pinTrim = updatedPin.trim();
         let cityPin = "";
@@ -122,6 +157,7 @@ function AddressInput({ value, onChange, }) {
             updatedState.trim(),
             (addressCountry ?? updatedCountry).trim(),
         ].join("\n");
+        lastEmittedRef.current = compiled;
         onChange(compiled);
     };
     (0, react_1.useEffect)(() => {
@@ -141,7 +177,8 @@ function AddressInput({ value, onChange, }) {
                 setCity(res.city);
                 setState(res.state);
                 setIsReadOnlyFields(true);
-                handleFieldChange(flat, street, locality, landmark, res.city, pin, res.state, country);
+                const latest = latestFieldsRef.current;
+                handleFieldChange(latest.flat, latest.street, latest.locality, latest.landmark, res.city, pin, res.state, latest.country);
             }
             else {
                 setSuggestions([]);
@@ -177,7 +214,7 @@ function AddressInput({ value, onChange, }) {
     const cityPlaceholder = translations.cityDistrictPlaceholder;
     const stateLabel = translations.state;
     const statePlaceholder = translations.statePlaceholder;
-    return ((0, jsx_runtime_1.jsxs)(react_native_1.ScrollView, { style: styles.container, contentContainerStyle: styles.content, children: [isLoading ? ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.loaderRow, children: [(0, jsx_runtime_1.jsx)(react_native_1.ActivityIndicator, { size: "small", color: theme.primary }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.loaderText, { color: theme.primaryLight }], children: translations.fetchingPostalInfo })] })) : null, (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.fieldGroup, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.fieldLabel, { color: theme.textSecondary }], children: flatLabel }), (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.cardBackground }], placeholder: flatPlaceholder, placeholderTextColor: theme.textMuted, value: flat, onChangeText: (text) => {
+    return ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.container, children: [isLoading ? ((0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.loaderRow, children: [(0, jsx_runtime_1.jsx)(react_native_1.ActivityIndicator, { size: "small", color: theme.primary }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.loaderText, { color: theme.primaryLight }], children: translations.fetchingPostalInfo })] })) : null, (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.fieldGroup, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.fieldLabel, { color: theme.textSecondary }], children: flatLabel }), (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.cardBackground }], placeholder: flatPlaceholder, placeholderTextColor: theme.textMuted, value: flat, onChangeText: (text) => {
                             setFlat(text);
                             handleFieldChange(text, street, locality, landmark, city, pin, state);
                         } })] }), (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.fieldGroup, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.fieldLabel, { color: theme.textSecondary }], children: streetLabel }), (0, jsx_runtime_1.jsx)(react_native_1.TextInput, { style: [styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.cardBackground }], placeholder: streetPlaceholder, placeholderTextColor: theme.textMuted, value: street, onChangeText: (text) => {

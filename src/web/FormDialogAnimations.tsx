@@ -15,6 +15,20 @@ export default function FormDialogAnimations() {
       .animate-slide-up-fade {
         animation: slideUpFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+      }
+      .animate-fade-in {
+        animation: fadeIn 0.2s ease-out forwards;
+      }
+      @keyframes scaleUp {
+        from { opacity: 0; transform: scale(0.95); }
+        to   { opacity: 1; transform: scale(1); }
+      }
+      .animate-scale-up {
+        animation: scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
       @keyframes pulsePrimary {
         0%, 100% {
           box-shadow: 0 0 15px rgba(var(--primary-rgb),0.2);

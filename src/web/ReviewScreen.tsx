@@ -16,6 +16,7 @@ export interface ReviewScreenProps {
   onClose: () => void;
   lang: Locale;
   error?: string | null;
+  isSubmitting?: boolean;
 }
 
 interface ReviewItem {
@@ -64,6 +65,7 @@ export default function ReviewScreen({
   onClose,
   lang,
   error,
+  isSubmitting = false,
 }: ReviewScreenProps) {
   const { t } = useTypeformWeb();
 
@@ -174,7 +176,15 @@ export default function ReviewScreen({
               {group.items.map((item) => (
                 <div
                   key={item.stepKey}
+                  role={item.isEditable ? "button" : undefined}
+                  tabIndex={item.isEditable ? 0 : undefined}
                   onClick={() => item.isEditable && onEditField(item.stepKey)}
+                  onKeyDown={(e) => {
+                    if (item.isEditable && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      onEditField(item.stepKey);
+                    }
+                  }}
                   className={`p-3.5 sm:p-4 flex items-center justify-between transition-all duration-200 group/item ${
                     item.isEditable
                       ? "cursor-pointer hover:bg-theme-primary/[0.02]"
@@ -221,20 +231,21 @@ export default function ReviewScreen({
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row items-center gap-3 pt-4 border-t border-primary-light/10">
+      <div className="flex flex-col sm:flex-row-reverse items-stretch sm:items-center gap-3 pt-4 border-t border-primary-light/10">
+        <button
+          onClick={onSubmit}
+          disabled={isSubmitting}
+          type="button"
+          className="w-full sm:flex-1 min-h-11 py-2.5 px-6 rounded-xl bg-gradient-to-r from-primary to-primary-light text-background font-sans font-bold text-xs sm:text-sm flex items-center justify-center shadow-[0_0_15px_rgba(var(--primary-rgb),0.15)] hover:shadow-[0_0_25px_rgba(var(--primary-rgb),0.35)] transition-all duration-300 hover:scale-[1.01] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+        >
+          {confirmAndSubmitLabel}
+        </button>
         <button
           onClick={onClose}
           type="button"
-          className="w-full sm:w-auto h-11 px-5 rounded-xl bg-theme-primary/5 border border-theme-primary/5 text-theme-primary/70 hover:text-theme-primary hover:border-theme-primary/10 transition-all duration-300 font-sans text-xs sm:text-sm font-medium"
+          className="w-full sm:w-auto min-h-11 py-2.5 px-5 rounded-xl bg-theme-primary/5 border border-theme-primary/15 text-theme-primary/70 hover:text-theme-primary hover:border-theme-primary/25 flex items-center justify-center transition-all duration-300 font-sans text-xs sm:text-sm font-medium cursor-pointer"
         >
           {cancelAndExitLabel}
-        </button>
-        <button
-          onClick={onSubmit}
-          type="button"
-          className="w-full flex-1 h-11 px-6 rounded-xl bg-gradient-to-r from-primary to-primary-light text-background font-sans font-bold text-xs sm:text-sm shadow-[0_0_15px_rgba(var(--primary-rgb),0.15)] hover:shadow-[0_0_25px_rgba(var(--primary-rgb),0.35)] transition-all duration-300 hover:scale-[1.01]"
-        >
-          {confirmAndSubmitLabel}
         </button>
       </div>
     </div>

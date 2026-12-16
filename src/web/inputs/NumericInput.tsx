@@ -31,16 +31,27 @@ export default function NumericInput({
     }
   }, []);
 
+  const prefixRaw = field.display?.prefixField
+    ? answers?.[field.display.prefixField]
+    : field.display?.prefix
+      ? getLocalizedText(field.display.prefix, lang)
+      : field.display?.currencyCode;
+  const prefixText =
+    prefixRaw !== undefined && prefixRaw !== null && String(prefixRaw).trim() !== ""
+      ? String(prefixRaw)
+      : "";
+
   return (
     <div className="relative w-full max-w-xs mx-auto flex items-center border-b-2 border-theme-primary/20 focus-within:border-primary transition-colors duration-300">
-      {answers.currency && (
+      {prefixText && (
         <span className="text-xl md:text-2xl text-primary-light font-bold font-sans mr-2">
-          {answers.currency}
+          {prefixText}
         </span>
       )}
       <input
         ref={inputRef}
         type="number"
+        inputMode="decimal"
         step="any"
         onKeyDown={onKeyDown}
         placeholder={getLocalizedText(field.placeholder, lang) || t.numericPlaceholder}

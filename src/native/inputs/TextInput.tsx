@@ -8,6 +8,9 @@ export interface NativeTextInputProps {
   field: FieldConfig;
   value: any;
   onChange: (value: any) => void;
+  onSubmitEditing?: () => void;
+  returnKeyType?: "done" | "next" | "go" | "search" | "send";
+  autoFocus?: boolean;
   lang: Locale;
 }
 
@@ -15,9 +18,15 @@ export default function TextInput({
   field,
   value,
   onChange,
+  onSubmitEditing,
+  returnKeyType = "next",
+  autoFocus = true,
   lang,
 }: NativeTextInputProps) {
   const { theme } = useTypeformNative();
+  const isCharactersUpper = field.autoCapitalize === "characters";
+  const displayValue =
+    value == null ? "" : isCharactersUpper ? String(value).toUpperCase() : String(value);
 
   let autoCap: "none" | "sentences" | "words" | "characters" = "none";
   if (field.autoCapitalize) {
@@ -35,15 +44,16 @@ export default function TextInput({
       ]}
       placeholder={getLocalizedText(field.placeholder, lang)}
       placeholderTextColor={theme.textMuted}
-      value={value ? String(value) : ""}
+      value={displayValue}
       onChangeText={(text) => {
-        let val = text;
-        if (field.autoCapitalize === "characters") {
-          val = val.toUpperCase();
-        }
+        const val = isCharactersUpper ? text.toUpperCase() : text;
         onChange(val);
       }}
+      onSubmitEditing={onSubmitEditing}
+      returnKeyType={returnKeyType}
+      autoFocus={autoFocus}
       autoCapitalize={autoCap}
+      autoCorrect={!isCharactersUpper}
       maxLength={field.validation?.maxLength}
       textAlign="center"
     />

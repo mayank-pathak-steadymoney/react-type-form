@@ -9,6 +9,7 @@ export interface DatePickerProps {
   placeholder: string;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   label?: string;
+  defaultYear?: number;
   lang: Locale;
 }
 
@@ -18,6 +19,7 @@ export default function DatePicker({
   placeholder,
   onKeyDown,
   label = "",
+  defaultYear: defaultYearProp,
   lang,
 }: DatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -54,13 +56,7 @@ export default function DatePicker({
   }, [value]);
 
   const currentYear = new Date().getFullYear();
-  const defaultYear = useMemo(() => {
-    const lowerLabel = label.toLowerCase();
-    if (lowerLabel.includes("birth") || lowerLabel.includes("dob")) {
-      return 1995;
-    }
-    return currentYear;
-  }, [label, currentYear]);
+  const defaultYear = defaultYearProp ?? currentYear;
 
   const [viewMonth, setViewMonth] = useState<number>(() => {
     if (parsedDate) return parsedDate.getMonth();
@@ -76,8 +72,10 @@ export default function DatePicker({
     if (parsedDate) {
       setViewMonth(parsedDate.getMonth());
       setViewYear(parsedDate.getFullYear());
+    } else {
+      setViewYear(defaultYear);
     }
-  }, [parsedDate]);
+  }, [parsedDate, defaultYear]);
 
   useEffect(() => {
     function handleClickOutside(event: PointerEvent) {
@@ -148,18 +146,33 @@ export default function DatePicker({
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let raw = e.target.value.replace(/[^\d/]/g, "");
+    const nextRaw = e.target.value;
+    const prevValue = value || "";
 
-    if (raw.length === 2 && !raw.includes("/") && e.nativeEvent instanceof InputEvent && e.nativeEvent.inputType !== "deleteContentBackward") {
-      raw = raw + "/";
-    } else if (raw.length === 5 && (raw.match(/\//g) || []).length === 1 && e.nativeEvent instanceof InputEvent && e.nativeEvent.inputType !== "deleteContentBackward") {
-      raw = raw + "/";
+    if (nextRaw.length < prevValue.length) {
+      onChange(nextRaw.replace(/[^\d/]/g, "").slice(0, 10));
+      return;
     }
 
-    if (raw.length <= 10) {
-      onChange(raw);
+    const digits = nextRaw.replace(/\D/g, "").slice(0, 8);
+    let formatted = digits;
+    if (digits.length > 4) {
+      formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+    } else if (digits.length > 2) {
+      formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
     }
+
+    if ((digits.length === 2 || digits.length === 4) && !formatted.endsWith("/")) {
+      formatted = `${formatted}/`;
+    }
+
+    onChange(formatted);
   };
+
+  const today = new Date();
+  const todayDate = today.getDate();
+  const todayMonth = today.getMonth();
+  const todayYear = today.getFullYear();
 
   return (
     <div ref={containerRef} className="relative w-full max-w-sm mx-auto select-none">
@@ -182,6 +195,8 @@ export default function DatePicker({
         />
         <button
           type="button"
+          aria-label="Open calendar"
+          aria-expanded={isOpen}
           onClick={() => {
             setIsOpen((prev) => {
               const next = !prev;
@@ -211,7 +226,8 @@ export default function DatePicker({
       </div>
 
       {isOpen && (
-        <div className="relative md:absolute left-1/2 -translate-x-1/2 mt-3 w-[320px] max-w-[calc(100vw-2rem)] bg-background border border-primary/30 rounded-2xl p-4 shadow-xl z-50 animate-slide-up-fade">
+        <div className="relative md:absolute left-1/2 -translate-x-1/2 mt-3 w-[320px] max-w-[calc(100vw-2rem)] z-50">
+          <div className="bg-background border border-primary/30 rounded-2xl p-4 shadow-xl animate-slide-up-fade">
           <div className="flex items-center justify-between mb-4">
             <button
               type="button"
@@ -257,8 +273,8 @@ export default function DatePicker({
           </div>
 
           <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-theme-primary/40 mb-2 tracking-wider uppercase">
-            {daysOfWeek.map((d) => (
-              <div key={d}>{d}</div>
+            {daysOfWeek.map((d, idx) => (
+              <div key={`${d}-${idx}`}>{d}</div>
             ))}
           </div>
 
@@ -273,9 +289,9 @@ export default function DatePicker({
                 parsedDate.getMonth() === viewMonth &&
                 parsedDate.getFullYear() === viewYear;
 
-              const isToday = new Date().getDate() === day &&
-                new Date().getMonth() === viewMonth &&
-                new Date().getFullYear() === viewYear;
+              const isToday = todayDate === day &&
+                todayMonth === viewMonth &&
+                todayYear === viewYear;
 
               return (
                 <button
@@ -296,6 +312,7 @@ export default function DatePicker({
                 </button>
               );
             })}
+          </div>
           </div>
         </div>
       )}

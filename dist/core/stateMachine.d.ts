@@ -2,6 +2,7 @@ import type { SchemaConfig, ModuleConfig, FieldConfig, OptionConfig, FormEngineP
 export interface FormStateMachineOptions {
     initialState?: SerializableFormState;
     schema: SchemaConfig;
+    requestedFields?: string[];
     calculationsRegistry?: Record<string, CalculationFunction>;
     validatorsRegistry?: Record<string, (value: any) => boolean>;
     lang: Locale;
@@ -29,6 +30,7 @@ export declare class FormStateMachine {
     isEditingFromReview: boolean;
     referenceId: string;
     showTermsModal: boolean;
+    isSubmitting: boolean;
     private onStateChange?;
     private onComplete?;
     constructor(options: FormStateMachineOptions);
@@ -56,11 +58,11 @@ export declare class FormStateMachine {
     editField(stepKey: string): void;
     cancelEdit(): void;
     validateCurrentStep(): boolean;
+    private syncRepeatableSegments;
     handleNext(): boolean;
     saveAndReturn(): boolean;
     submit(): Promise<void>;
     resolveLabel(key: string, value: any): string;
-    private cleanStaleAnswers;
     private notifyStateChange;
 }
 //# sourceMappingURL=stateMachine.d.ts.map

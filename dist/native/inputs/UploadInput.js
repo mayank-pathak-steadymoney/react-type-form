@@ -4,6 +4,7 @@ exports.default = UploadInput;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const react_1 = require("react");
 const react_native_1 = require("react-native");
+const react_native_safe_area_context_1 = require("react-native-safe-area-context");
 const context_1 = require("../context");
 function formatFileSize(bytes) {
     if (!bytes || isNaN(bytes))
@@ -109,7 +110,7 @@ function UploadInput({ field, value, onChange, }) {
                 ], children: [(0, jsx_runtime_1.jsx)(react_native_1.View, { style: [
                             styles.iconCircle,
                             { backgroundColor: `${theme.primary}18` },
-                        ], children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: styles.uploadIcon, children: "\uD83D\uDCE4" }) }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.mainLabel, { color: theme.text }], children: uploadedFiles.length > 0 ? addMoreFilesLabel : tapToUploadLabel }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.subtitleLabel, { color: theme.textSecondary }], children: subtitleText })] })), isAtLimit && ((0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.limitText, { color: theme.textSecondary }], children: maxFilesReachedLabel.replace("{max}", String(maxFiles)) })), previewFile && ((0, jsx_runtime_1.jsx)(react_native_1.Modal, { visible: Boolean(previewFile), transparent: true, animationType: "fade", onRequestClose: () => setPreviewFile(null), children: (0, jsx_runtime_1.jsx)(react_native_1.SafeAreaView, { style: styles.modalOverlay, children: (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [
+                        ], children: (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: styles.uploadIcon, children: "\uD83D\uDCE4" }) }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.mainLabel, { color: theme.text }], children: uploadedFiles.length > 0 ? addMoreFilesLabel : tapToUploadLabel }), (0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.subtitleLabel, { color: theme.textSecondary }], children: subtitleText })] })), isAtLimit && ((0, jsx_runtime_1.jsx)(react_native_1.Text, { style: [styles.limitText, { color: theme.textSecondary }], children: maxFilesReachedLabel.replace("{max}", String(maxFiles)) })), previewFile && ((0, jsx_runtime_1.jsx)(react_native_1.Modal, { visible: Boolean(previewFile), transparent: true, animationType: "fade", onRequestClose: () => setPreviewFile(null), children: (0, jsx_runtime_1.jsx)(react_native_safe_area_context_1.SafeAreaView, { style: styles.modalOverlay, children: (0, jsx_runtime_1.jsxs)(react_native_1.View, { style: [
                             styles.modalContent,
                             { backgroundColor: theme.background },
                         ], children: [(0, jsx_runtime_1.jsxs)(react_native_1.View, { style: styles.modalHeader, children: [(0, jsx_runtime_1.jsx)(react_native_1.Text, { numberOfLines: 1, style: [styles.modalTitle, { color: theme.text }], children: previewFile.name }), (0, jsx_runtime_1.jsx)(react_native_1.TouchableOpacity, { onPress: () => setPreviewFile(null), style: [
